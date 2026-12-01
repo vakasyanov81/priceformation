@@ -1,0 +1,126 @@
+"""От меню и CLI до SMTP без обращения к сети."""
+
+import json
+from email.message import EmailMessage
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from app.run import _run_machine, response_processing
+from infrastructure.config.fake_config_provider import FakeConfigProvider
+
+_TIRE = 'price_drom_tire_2026-12-01.xlsx'
+_AKB = 'price_drom_akb_2026-12-01.xlsx'
+_COMMAND = 'send_drom_prices'
+_TIRE_RECIPIENT = 'tires@example.org'
+_AKB_RECIPIENT = 'batteries@example.org'
+_SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
+
+
+@pytest.fixture
+def result_folder(fake_config_provider: FakeConfigProvider, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Результаты и настройки SMTP в изолированном окружении."""
+    monkeypatch.setenv('DROM_SMTP_HOST', 'smtp.example.org')
+    monkeypatch.setenv('DROM_SMTP_LOGIN', 'bot@example.org')
+    monkeypatch.setenv('DROM_SMTP_PASSWORD', 'fixture')
+    monkeypatch.setenv('DROM_TIRE_RECIPIENT', _TIRE_RECIPIENT)
+    monkeypatch.setenv('DROM_AKB_RECIPIENT', _AKB_RECIPIENT)
+    folder = Path(fake_config_provider.result_folder())
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def test_json_sends_latest_workbooks_to_separate_recipients(
+    result_folder: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for name in (_TIRE, _AKB, 'price_drom_tire_2026-11-30.xlsx', 'price_drom_tire_archive.xlsx'):
+        (result_folder / name).write_bytes(name.encode())
+    with patch(_SMTP) as smtp:
+        server = smtp.return_value.__enter__.return_value
+        assert _run_machine([_COMMAND, 'all', '--json']) == 0
+    messages = [call.args[0] for call in server.send_message.call_args_list]
+    assert [message['To'] for message in messages] == [_TIRE_RECIPIENT, _AKB_RECIPIENT]
+    assert [_attachment(message) for message in messages] == [
+        (_TIRE, _TIRE.encode()),
+        (_AKB, _AKB.encode()),
+    ]
+    report = json.loads(capsys.readouterr().out)
+    assert report['ok'] is True
+    assert [delivery['group'] for delivery in report['deliveries']] == ['tire', 'akb']
+
+
+def _attachment(message: EmailMessage) -> tuple[str | None, object]:
+    attachment = next(message.iter_attachments())
+    return attachment.get_filename(), attachment.get_payload(decode=True)
+
+
+def test_json_reports_partial_failure_and_still_sends_other_group(
+    result_folder: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (result_folder / _AKB).touch()
+    with patch(_SMTP) as smtp:
+        server = smtp.return_value.__enter__.return_value
+        assert _run_machine([_COMMAND, 'all', '--json']) == 1
+    server.send_message.assert_called_once()
+    report = json.loads(capsys.readouterr().out)
+    assert report['ok'] is False
+    assert [delivery['ok'] for delivery in report['deliveries']] == [False, True]
+
+
+def test_requires_smtp_settings(
+    result_folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (result_folder / _TIRE).touch()
+    monkeypatch.setenv('DROM_SMTP_PASSWORD', '')
+    with patch(_SMTP) as smtp:
+        assert _run_machine([_COMMAND, 'tire', '--json']) == 1
+    smtp.assert_not_called()
+    report = json.loads(capsys.readouterr().out)
+    assert 'DROM_SMTP_PASSWORD' in report['error']['message']
+
+
+def test_human_cli_returns_error_on_smtp_failure(result_folder: Path) -> None:
+    (result_folder / _TIRE).touch()
+    with patch(_SMTP, side_effect=OSError('SMTP недоступен')):
+        assert _run_machine([_COMMAND, 'tire']) == 1
+
+
+@pytest.mark.parametrize(
+    ('shortcut', 'names'),
+    [
+        ('1', [_TIRE]),
+        ('2', [_AKB]),
+        ('3', [_TIRE, _AKB]),
+        ('q', []),
+    ],
+)
+def test_main_menu_opens_drom_submenu(result_folder: Path, shortcut: str, names: list[str]) -> None:
+    for name in (_TIRE, _AKB):
+        (result_folder / name).touch()
+    with patch('builtins.input', side_effect=['5', shortcut]), patch(_SMTP) as smtp:
+        assert response_processing() is True
+    server = smtp.return_value.__enter__.return_value
+    assert [call.args[0]['Subject'] for call in server.send_message.call_args_list] == names
+
+
+def test_reports_missing_recipient_without_blocking_other_group(
+    result_folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for name in (_TIRE, _AKB):
+        (result_folder / name).touch()
+    monkeypatch.setenv('DROM_TIRE_RECIPIENT', '')
+    with patch(_SMTP) as smtp:
+        server = smtp.return_value.__enter__.return_value
+        assert _run_machine([_COMMAND, 'all', '--json']) == 1
+    server.send_message.assert_called_once()
+    message = server.send_message.call_args.args[0]
+    assert message['To'] == _AKB_RECIPIENT
+    report = json.loads(capsys.readouterr().out)
+    assert 'DROM_TIRE_RECIPIENT' in report['deliveries'][0]['message']

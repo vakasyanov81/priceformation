@@ -10,6 +10,10 @@ class AnswerResult(Enum):
     MAKE_PRICE_BY_SUPPLIER = 'MakePriceBySupplier'
     UPDATE_ALL_SUPPLIER_PRICES = 'UpdateAllSupplierPrices'
     SHOW_HELP = 'ShowHelp'
+    SEND_DROM = 'SendDrom'
+    SEND_DROM_TIRE = 'SendDromTire'
+    SEND_DROM_AKB = 'SendDromAkb'
+    SEND_DROM_ALL = 'SendDromAll'
     EXIT = 'Exit'
 
 
@@ -30,6 +34,7 @@ MENU_ITEMS: tuple[MenuItem, ...] = (
     MenuItem(AnswerResult.MAKE_PRICE_BY_SUPPLIER, 'сформировать общий прайс по прайсам поставщиков'),
     MenuItem(AnswerResult.UPDATE_ALL_SUPPLIER_PRICES, 'обновить прайсы всех поставщиков (API и почта)'),
     MenuItem(AnswerResult.SHOW_HELP, 'справка (README)'),
+    MenuItem(AnswerResult.SEND_DROM, 'Отправить прайс на дром'),
     MenuItem(AnswerResult.EXIT, 'выход'),
 )
 
