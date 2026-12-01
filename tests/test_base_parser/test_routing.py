@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from domain.exceptions import ConfigValidationError
+from domain.exceptions import ConfigValidationError, SupplierNotHavePricesError
 from parsers.base_parser.price_files import PriceFiles
 from parsers.base_parser.protocols import FileReaderProtocol
 from parsers.base_parser.routing import VendorRouting
@@ -311,3 +311,15 @@ def test_shared_sheet_accepts_mixed_selector_types(reverse: bool) -> None:
 
     assert routing.read_rows('tires') == [{'title': 'Шина'}]
     assert routing.read_rows('disks') == []
+
+
+def test_missing_prices_reports_folder_and_section_templates() -> None:
+    tires = _section('tires')
+    disks = replace(_section('disks'), file_templates=('disks*.xls', 'disks*.xlsx'))
+    routing = _routing(tires, disks)
+
+    with pytest.raises(SupplierNotHavePricesError) as error:
+        routing.resolve(disks.id, _Reader([], []))
+
+    assert 'file_prices/demo' in str(error.value)
+    assert 'disks*.xls, disks*.xlsx' in str(error.value)

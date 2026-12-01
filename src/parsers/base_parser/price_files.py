@@ -8,8 +8,8 @@
 from collections.abc import Callable
 from typing import Any
 
-from domain.exceptions import SupplierNotHavePricesError
 from parsers.base_parser.base_parser_config import ParserParams
+from parsers.base_parser.price_source import missing_prices_error
 from parsers.base_parser.protocols import FileReaderProtocol
 from parsers.base_parser.routing import VendorRouting
 from parsers.xls_reader import IXlsReader
@@ -63,6 +63,5 @@ class PriceFiles:
             return self.routing.resolve(self.parser_params.supplier.code, self.file_reader)
         files = self.file_reader.price_files(self.parser_params)
         if not files:
-            supplier_name = self.parser_params.supplier.name
-            raise SupplierNotHavePricesError(f'Прайсов у поставщика ({supplier_name}) не обнаружено!')
+            raise missing_prices_error(self.parser_params)
         return files
