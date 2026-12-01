@@ -34,6 +34,15 @@ def get_drom_account() -> SmtpAccount:
     return SmtpAccount(host, login, password)
 
 
+def get_drom_recipient(group: str) -> str:
+    """Прочитать адрес группы после загрузки настроек SMTP."""
+    env_key = {'tire': 'DROM_TIRE_RECIPIENT', 'akb': 'DROM_AKB_RECIPIENT'}[group]
+    recipient = os.getenv(env_key, '').strip()
+    if not recipient:
+        raise CoreExceptionError(f'Укажите {env_key} в .env.')
+    return recipient
+
+
 def send_workbook(account: SmtpAccount, recipient: str, path: Path) -> None:
     """Отправить один XLSX одному получателю."""
     message = EmailMessage()

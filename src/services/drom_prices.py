@@ -6,17 +6,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from domain.config_context import get_config_provider
-from infrastructure.mail.smtp import SmtpAccount, get_drom_account, send_workbook
+from domain.exceptions import CoreExceptionError
+from infrastructure.mail.smtp import SmtpAccount, get_drom_account, get_drom_recipient, send_workbook
 
 logger = logging.getLogger(__name__)
 
 _TIRE = 'tire'
 _AKB = 'akb'
 DROM_SELECTIONS = {_TIRE: (_TIRE,), _AKB: (_AKB,), 'all': (_TIRE, _AKB)}
-_RECIPIENTS = {
-    _TIRE: 'autosnab54-price-23835-66e4a19971b2@baza.farpost.ru',
-    _AKB: 'autosnab54-price-71882-66e4a19971b2@baza.farpost.ru',
-}
 _TITLES = {_TIRE: 'Автошины', _AKB: 'Аккумуляторы'}
 
 
@@ -39,6 +36,8 @@ def send_drom_prices(selection: str) -> tuple[DromDelivery, ...]:
 def _send_group(folder: Path, account: SmtpAccount, group: str) -> DromDelivery:
     try:
         return _deliver(folder, account, group)
+    except CoreExceptionError as exc:
+        return DromDelivery(group, False, f'{_TITLES[group]}: {exc}')
     except (OSError, ValueError) as exc:
         logger.warning('Ошибка отправки прайса на Дром (%s): %s', group, type(exc).__name__)
         return DromDelivery(group, False, f'{_TITLES[group]}: ошибка отправки. Подробности в журнале.')
@@ -49,7 +48,7 @@ def _deliver(folder: Path, account: SmtpAccount, group: str) -> DromDelivery:
     title = _TITLES[group]
     if path is None:
         return DromDelivery(group, False, f'{title}: файл не найден. Сначала сформируйте прайс для Дрома.')
-    send_workbook(account, _RECIPIENTS[group], path)
+    send_workbook(account, get_drom_recipient(group), path)
     return DromDelivery(group, True, f'{title}: письмо с {path.name} принято SMTP-сервером.')
 
 

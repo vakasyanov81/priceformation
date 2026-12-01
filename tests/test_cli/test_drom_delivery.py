@@ -13,6 +13,8 @@ from infrastructure.config.fake_config_provider import FakeConfigProvider
 _TIRE = 'price_drom_tire_2026-12-01.xlsx'
 _AKB = 'price_drom_akb_2026-12-01.xlsx'
 _COMMAND = 'send_drom_prices'
+_TIRE_RECIPIENT = 'tires@example.org'
+_AKB_RECIPIENT = 'batteries@example.org'
 _SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
 
 
@@ -22,6 +24,8 @@ def result_folder(fake_config_provider: FakeConfigProvider, monkeypatch: pytest.
     monkeypatch.setenv('DROM_SMTP_HOST', 'smtp.example.org')
     monkeypatch.setenv('DROM_SMTP_LOGIN', 'bot@example.org')
     monkeypatch.setenv('DROM_SMTP_PASSWORD', 'fixture')
+    monkeypatch.setenv('DROM_TIRE_RECIPIENT', _TIRE_RECIPIENT)
+    monkeypatch.setenv('DROM_AKB_RECIPIENT', _AKB_RECIPIENT)
     folder = Path(fake_config_provider.result_folder())
     folder.mkdir(parents=True, exist_ok=True)
     return folder
@@ -37,10 +41,7 @@ def test_json_sends_latest_workbooks_to_separate_recipients(
         server = smtp.return_value.__enter__.return_value
         assert _run_machine([_COMMAND, 'all', '--json']) == 0
     messages = [call.args[0] for call in server.send_message.call_args_list]
-    assert [message['To'] for message in messages] == [
-        'autosnab54-price-23835-66e4a19971b2@baza.farpost.ru',
-        'autosnab54-price-71882-66e4a19971b2@baza.farpost.ru',
-    ]
+    assert [message['To'] for message in messages] == [_TIRE_RECIPIENT, _AKB_RECIPIENT]
     assert [_attachment(message) for message in messages] == [
         (_TIRE, _TIRE.encode()),
         (_AKB, _AKB.encode()),
@@ -105,3 +106,21 @@ def test_main_menu_opens_drom_submenu(result_folder: Path, shortcut: str, names:
         assert response_processing() is True
     server = smtp.return_value.__enter__.return_value
     assert [call.args[0]['Subject'] for call in server.send_message.call_args_list] == names
+
+
+def test_reports_missing_recipient_without_blocking_other_group(
+    result_folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for name in (_TIRE, _AKB):
+        (result_folder / name).touch()
+    monkeypatch.setenv('DROM_TIRE_RECIPIENT', '')
+    with patch(_SMTP) as smtp:
+        server = smtp.return_value.__enter__.return_value
+        assert _run_machine([_COMMAND, 'all', '--json']) == 1
+    server.send_message.assert_called_once()
+    message = server.send_message.call_args.args[0]
+    assert message['To'] == _AKB_RECIPIENT
+    report = json.loads(capsys.readouterr().out)
+    assert 'DROM_TIRE_RECIPIENT' in report['deliveries'][0]['message']

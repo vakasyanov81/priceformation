@@ -977,4 +977,6 @@ uv run pf send_drom_prices all --json  # оба прайса, JSON для инт
 Если хотя бы один выбранный прайс не отправлен, команда возвращает код 1.
 
 В `.env` проекта настройте `DROM_SMTP_HOST`, `DROM_SMTP_LOGIN` (адрес
-отправителя) и `DROM_SMTP_PASSWORD`. SMTP использует TLS на порту 465.
+отправителя) и `DROM_SMTP_PASSWORD`. Адреса импорта задаются через
+`DROM_TIRE_RECIPIENT` для автошин и `DROM_AKB_RECIPIENT` для аккумуляторов.
+SMTP использует TLS на порту 465.
