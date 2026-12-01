@@ -7,12 +7,13 @@ from unicodedata import category
 from domain.exceptions import ConfigValidationError
 
 MAX_SHEET_NAME = 31
+_DEVICE_NUMBERS = range(1, 10)
 _DEVICE_NAMES = {
     'con',
     'prn',
     'aux',
     'nul',
-    *(f'{prefix}{index}' for prefix in ('com', 'lpt') for index in range(1, 10)),
+    *(f'{prefix}{index}' for prefix in ('com', 'lpt') for index in _DEVICE_NUMBERS),
 }
 
 

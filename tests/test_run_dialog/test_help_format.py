@@ -1,15 +1,24 @@
 """Тесты подсветки markdown-справки в терминале."""
 
+import pytest
+
 from app.run_dialog.help_format import colorize_markdown
 from cfg.color import Colors
 
 
-def test_heading_colored_by_level() -> None:
+@pytest.mark.parametrize(
+    ('heading', 'title', 'color'),
+    [
+        ('# Заголовок\n', 'Заголовок', Colors.HEADER),
+        ('## Раздел\n', 'Раздел', Colors.OK_BLUE),
+        ('### Подпункт\n', 'Подпункт', Colors.OK_CYAN),
+        ('#### Глубокий\n', 'Глубокий', Colors.OK_GREEN),
+    ],
+)
+def test_heading_colored_by_level(heading: str, title: str, color: str) -> None:
     """Заголовки разных уровней получают свои цвета, решётки убираются."""
-    assert colorize_markdown('# Заголовок\n') == f'{Colors.HEADER}{Colors.BOLD}Заголовок{Colors.END_COLOR}\n'
-    assert colorize_markdown('## Раздел\n') == f'{Colors.OK_BLUE}{Colors.BOLD}Раздел{Colors.END_COLOR}\n'
-    assert colorize_markdown('### Подпункт\n') == f'{Colors.OK_CYAN}{Colors.BOLD}Подпункт{Colors.END_COLOR}\n'
-    assert colorize_markdown('#### Глубокий\n') == f'{Colors.OK_GREEN}{Colors.BOLD}Глубокий{Colors.END_COLOR}\n'
+    expected = f'{color}{Colors.BOLD}{title}{Colors.END_COLOR}\n'
+    assert colorize_markdown(heading) == expected
 
 
 def test_plain_line_unchanged() -> None:

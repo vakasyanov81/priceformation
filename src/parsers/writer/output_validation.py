@@ -72,4 +72,5 @@ def _validate_columns(group: GroupOutput, fields: Set[str], where: str) -> None:
             raise ConfigValidationError(f'{where} → columns[{index}]: требуется одна колонка')
         settings = next(iter(column.values()))
         for key in ('field', 'suffix_when'):
-            _validate_field(settings.get(key), fields, f'{where} → columns[{index}] → {key}')
+            field_path = f'{where} → columns[{index}] → {key}'
+            _validate_field(settings.get(key), fields, field_path)

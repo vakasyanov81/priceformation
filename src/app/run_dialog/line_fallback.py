@@ -25,5 +25,5 @@ def read_action(prompt: str, answers: Mapping[str, AnswerResult]) -> AnswerResul
 
 def _menu_text() -> str:
     """Пункты меню одной строкой-подсказкой для input()."""
-    lines = '\n'.join(f'{menu_item.key} — {menu_item.label}' for menu_item in MENU_ITEMS)
+    lines = '\n'.join(menu_item.text for menu_item in MENU_ITEMS)
     return f'{Colors.BOLD}{lines}{Colors.END_COLOR}\n'

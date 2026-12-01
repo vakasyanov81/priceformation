@@ -163,7 +163,9 @@ def _search_params(filter_xml: str, page: int) -> str:
 
 def _call_method(api: FourTochkiApiAuth, method: str, params_xml: str = '') -> ElementTree.Element:
     """Один вызов метода; возвращает элемент <…Result> и проверяет error в ответе."""
-    body = f'<login>{escape(api.login)}</login><password>{escape(api.password)}</password>{params_xml}'
+    login = escape(api.login)
+    password = escape(api.password)
+    body = f'<login>{login}</login><password>{password}</password>{params_xml}'
     root = _parse_response(_post(api, method, _envelope(method, body)))
     answer = _result_element(root, method)
     _raise_on_error(answer, method)

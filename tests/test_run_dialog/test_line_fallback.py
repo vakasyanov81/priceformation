@@ -92,5 +92,6 @@ def test_ask_by_line_menu_lists_every_answer() -> None:
 
 def test_menu_text_exact() -> None:
     """Подсказка — полный текст из MENU_ITEMS, пункты разделены переводом строки."""
-    lines = '\n'.join(f'{menu_item.key} — {menu_item.label}' for menu_item in MENU_ITEMS)
+    labels = (f'{menu_item.key} — {menu_item.label}' for menu_item in MENU_ITEMS)
+    lines = '\n'.join(labels)
     assert line_fallback._menu_text() == f'{Colors.BOLD}{lines}{Colors.END_COLOR}\n'

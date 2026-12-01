@@ -126,7 +126,8 @@ class MarkupRulesConfig:
         """Разобрать секцию `markup_rules`: имя правила → правило на ценовой диапазон."""
         parsed: dict[str, MarkUpRule] = {}
         for name, rule_raw in rules_raw.items():
-            parsed[name] = MarkUpRule.from_dict(rule_raw, f'{where} → {_MARKUP_RULES_KEY}.{name}')
+            rule_path = f'{where} → {_MARKUP_RULES_KEY}.{name}'
+            parsed[name] = MarkUpRule.from_dict(rule_raw, rule_path)
         return parsed
 
     @classmethod
@@ -134,7 +135,8 @@ class MarkupRulesConfig:
         """Разобрать секцию `category_markup_ranges`: категория → диапазон процента."""
         parsed: dict[str, PercentRange] = {}
         for category, range_raw in ranges_raw.items():
-            parsed[category] = PercentRange.from_dict(range_raw, f'{where} → {_CATEGORY_RANGES_KEY}.{category}')
+            range_path = f'{where} → {_CATEGORY_RANGES_KEY}.{category}'
+            parsed[category] = PercentRange.from_dict(range_raw, range_path)
         return parsed
 
     def should_replace_with_map(self, price_recommended: float | None, recommended_is_small: bool) -> bool:

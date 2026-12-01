@@ -31,7 +31,7 @@ def build_rows(vendors: list[VendorState], *, expanded: bool) -> list[MenuRow]:
 
 def _action_row(menu_item: MenuItem) -> MenuRow:
     """Строка обычного пункта меню."""
-    return MenuRow(f'{menu_item.key} — {menu_item.label}', shortcut=menu_item.key, action=menu_item.action)
+    return MenuRow(menu_item.text, shortcut=menu_item.key, action=menu_item.action)
 
 
 def _activation_row(expanded: bool) -> MenuRow:
