@@ -189,8 +189,14 @@ PATH_CASES = [
     (_raw(sections=[{'id': 'mim', 'start_row': 'x'}]), f'{GROUP_PATH} → sections[0] → start_row'),
     (_raw(sections=[{'id': 'mim', 'file_templates': 'x'}]), f'{GROUP_PATH} → sections[0] → file_templates'),
     (_raw(sections=[{'id': 'mim', 'columns': 'x'}]), f'{GROUP_PATH} → sections[0]'),
-    (_raw(sections=[{'id': 'mim', 'columns': {'0': 'nope'}}]), f'{GROUP_PATH} → sections[0] → columns[0]'),
-    (_raw(sections=[{'id': 'mim', 'columns': {'brand': 'title'}}]), f'{GROUP_PATH} → sections[0] → brand'),
+    (
+        _raw(sections=[{'id': 'mim', 'columns': {'0': 'nope'}}]),
+        f'{GROUP_PATH} → sections[0] → columns[0]',
+    ),
+    (
+        _raw(sections=[{'id': 'mim', 'columns': {'brand': 'title'}}]),
+        f'{GROUP_PATH} → sections[0] → brand',
+    ),
     (_raw(sections=[{'id': 'mim', 'sheet_info': 5}]), f'{GROUP_PATH} → sections[0] → sheet_info'),
     (_raw(sections=[{'id': 'mim', 'sheet_indexes': 'x'}]), f'{GROUP_PATH} → sections[0]'),
     (_raw(sections=[{'id': 'mim', 'sheet_indexes': [1.5]}]), f'{GROUP_PATH} → sections[0] → sheet_indexes'),

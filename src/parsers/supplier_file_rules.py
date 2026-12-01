@@ -99,5 +99,6 @@ def _free_price_name(source: Path, rules: SupplierFileRules, taken: set[str], fo
 
 def _price_names(extension: str) -> tuple[str, ...]:
     """price.<ext>, price_2.<ext>, …"""
-    numbered = (f'{_PRICE_STEM}_{number}{extension}' for number in range(2, _MAX_PRICE_NUMBER + 1))
+    numbers = range(2, _MAX_PRICE_NUMBER + 1)
+    numbered = (f'{_PRICE_STEM}_{number}{extension}' for number in numbers)
     return (f'{_PRICE_STEM}{extension}', *numbered)

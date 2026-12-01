@@ -151,7 +151,8 @@ def _write_grouped_vendor(provider: FakeConfigProvider, folder: str, groups: lis
     directory = Path(provider.config_file('vendors'))
     directory.mkdir(exist_ok=True, parents=True)
     payload = {'code': folder, 'name': folder, 'product_groups': groups}
-    directory.joinpath(f'{folder}.json').write_text(json.dumps(payload), encoding='utf-8')
+    config_path = directory / f'{folder}.json'
+    config_path.write_text(json.dumps(payload), encoding='utf-8')
 
 
 @pytest.mark.parametrize('disabled', [False, True])

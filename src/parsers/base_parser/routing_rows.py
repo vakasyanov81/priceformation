@@ -35,7 +35,8 @@ def raise_ambiguous(
     row: RawRow,
     sections: list[RouteSection],
 ) -> None:
-    routes = ', '.join(f'{section.id} ({section.product_group})' for section in sections)
+    labels = (f'{section.id} ({section.product_group})' for section in sections)
+    routes = ', '.join(labels)
     sheet = 'JSON' if table.sheet_index is None else str(table.sheet_index)
     location = f'Поставщик {config.folder}, файл {path}'
     row_location = f'лист {sheet}, строка {row.row_number}'

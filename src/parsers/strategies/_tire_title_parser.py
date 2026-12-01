@@ -145,7 +145,8 @@ def _parts_after_size(raw: str, size_match: re.Match[str], head: str, tail: str)
     if not tail or tail[0] in '(/':
         return None
     size = SizeParts.from_match(size_match, alt[0].strip() if alt else '')
-    return TireTitleParts.from_raw(size, clean_tokens(f'{head} {tail}'), starts_with_ship(raw))
+    tokens = clean_tokens(f'{head} {tail}')
+    return TireTitleParts.from_raw(size, tokens, starts_with_ship(raw))
 
 
 def _canonical_brand(parsed: str, canonical: str | None) -> str:

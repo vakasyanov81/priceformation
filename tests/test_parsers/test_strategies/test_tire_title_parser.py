@@ -194,7 +194,8 @@ def test_parse_alternative_size_does_not_cut_tail(raw: str, label: str, alt: str
     assert (parts.size.label, parts.size.alt) == (label, alt)
     assert (parts.brand, parts.model) == (brand, model)
     glue = '' if alt.startswith('/') else ' '
-    assert parts.compose().startswith(f'{label}{glue}{alt} {brand}')
+    expected_prefix = f'{label}{glue}{alt} {brand}'
+    assert parts.compose().startswith(expected_prefix)
 
 
 @pytest.mark.parametrize(

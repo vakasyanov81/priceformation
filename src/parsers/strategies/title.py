@@ -113,10 +113,10 @@ class TireCompose:
         profile = f'/{height_percent}' if height_percent else ''
         # диагональная шина (тип конструкции «-») пишется через дефис: 11.2-20, а не 11.2R20
         construct = _DIAGONAL if row_item.tire.construction_type == _DIAGONAL else 'R'
-        size = join_size_parts(row_item.tire.width, profile, f'{construct}{diameter}' if diameter else '')
+        rim_size = f'{construct}{diameter}' if diameter else ''
         return compose_tire_title(
             row_item,
-            size,
+            join_size_parts(row_item.tire.width, profile, rim_size),
             camera=camera_label(row_item.tire.intimacy),
             axis=row_item.tire.axis or '',
         )

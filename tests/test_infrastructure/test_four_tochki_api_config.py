@@ -73,7 +73,8 @@ def test_missing_credentials_message(
     fake_config_provider: FakeConfigProvider,
 ) -> None:
     """.env есть, но логин или пароль пустые — сообщение называет переменные."""
-    Path(fake_config_provider.project_root, '.env').write_text(f'{_LOGIN}=user\n{_PASSWORD}=\n', encoding='utf-8')
+    dotenv_path = Path(fake_config_provider.project_root, '.env')
+    dotenv_path.write_text(f'{_LOGIN}=user\n{_PASSWORD}=\n', encoding='utf-8')
     with pytest.raises(FourTochkiApiConfigError, match=f'Укажите {_LOGIN} и {_PASSWORD}'):
         get_four_tochki_api_config()
 

@@ -61,7 +61,8 @@ def _read_corrections(file_path: str) -> dict[str, str]:
     try:
         wb = CalamineWorkbook.from_path(file_path)
     except (CalamineError, ZipError) as exc:
-        logger.error(f'{_CORRECTION_ERROR_MSG}\nПуть: {file_path}\n{exc!r}\n{traceback.format_exc()}')
+        details = traceback.format_exc()
+        logger.error(f'{_CORRECTION_ERROR_MSG}\nПуть: {file_path}\n{exc!r}\n{details}')
         raise NomenclatureCorrectionFileError(_CORRECTION_ERROR_MSG) from exc
 
     try:

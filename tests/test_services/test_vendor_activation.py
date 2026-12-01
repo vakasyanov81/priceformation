@@ -66,7 +66,8 @@ def test_toggle_flips_flag_and_persists(fake_config_provider: FakeConfigProvider
 
     assert service.toggle('stk') == VendorState('stk', 'STK', True)
     assert json.loads(activation.read_text(encoding='utf-8')) == {'stk': 1}
-    assert Path(fake_config_provider.config_file(f'{_FOLDER}/stk.json')).read_text(encoding='utf-8') == stk_source
+    stk_path = Path(fake_config_provider.config_file(f'{_FOLDER}/stk.json'))
+    assert stk_path.read_text(encoding='utf-8') == stk_source
 
 
 def test_service_uses_injected_provider(tmp_path: Path) -> None:

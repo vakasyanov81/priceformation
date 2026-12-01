@@ -29,6 +29,11 @@ class MenuItem:
         """Клавиша быстрого выбора: номер по порядку, для выхода — 'q'."""
         return MENU_KEYS[self.action]
 
+    @property
+    def text(self) -> str:
+        """Подпись пункта меню с клавишей быстрого выбора."""
+        return f'{self.key} — {self.label}'
+
 
 MENU_ITEMS: tuple[MenuItem, ...] = (
     MenuItem(AnswerResult.MAKE_PRICE_BY_SUPPLIER, 'сформировать общий прайс по прайсам поставщиков'),
