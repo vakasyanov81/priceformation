@@ -11,6 +11,7 @@ from parsers.writer.templates.all_templates import (
     writer_template_name,
     writer_templates_by_name,
 )
+from services.drom_prices import DROM_SELECTIONS
 
 PARSE = 'parse'
 DOUBLES = 'doubles'
@@ -28,6 +29,7 @@ TOGGLE_VENDOR = 'toggle_vendor'
 LOAD_SUPPLIER_PRICES = 'load_supplier_prices'
 LOAD_CONFIG = 'load_config'
 CLEAR_RESULT = 'clear_result'
+SEND_DROM_PRICES = 'send_drom_prices'
 MACHINE_COMMANDS = (
     PARSE,
     DOUBLES,
@@ -43,6 +45,7 @@ MACHINE_COMMANDS = (
     LOAD_SUPPLIER_PRICES,
     LOAD_CONFIG,
     CLEAR_RESULT,
+    SEND_DROM_PRICES,
 )
 JSON_ONLY_COMMANDS = frozenset(
     (GET_SUPLIERS, GET_PRODUCT_TYPES, GET_VENDORS, TOGGLE_VENDOR, LOAD_SUPPLIER_PRICES, LOAD_CONFIG, CLEAR_RESULT),
@@ -122,6 +125,9 @@ def _attach_commands(parser: argparse.ArgumentParser, json_flag: argparse.Argume
         GET_PRODUCT_TYPES,
         'Получить типы товара выбранной группы.',
     ).add_argument(PAYLOAD_ARG, choices=PRODUCT_TYPES_BY_GROUP, help='Товарная группа.')
+    _json_parser(subparsers, json_flag, SEND_DROM_PRICES, 'Отправить сформированные XLSX-прайсы на Дром.').add_argument(
+        PAYLOAD_ARG, choices=DROM_SELECTIONS
+    )
     load_cmd = _json_parser(
         subparsers,
         json_flag,

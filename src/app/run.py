@@ -42,12 +42,14 @@ from app.run_argv import (
     MIM_LOAD_API_DATA,
     PARSE,
     PAYLOAD_ARG,
+    SEND_DROM_PRICES,
     UPDATE_ALL_SUPPLIER_PRICES,
     ZAPASKA_LOAD_API_DATA,
     is_machine_argv,
     parse_machine_args,
 )
 from app.run_dialog import AnswerResult, ask_action, colorize_markdown
+from app.run_drom import run_drom_command, run_drom_menu
 from app.run_machine import fail_unknown_result_template, machine_json, upload_four_tochki_data
 from cfg import init_cfg
 from cfg.services import configure_services
@@ -88,6 +90,8 @@ def _run_machine(argv: list[str]) -> int:
         return 1
     result_template = getattr(args, 'result_template', None)
     json_mode = bool(args.json or args.all_result or command in JSON_ONLY_COMMANDS)
+    if command == SEND_DROM_PRICES:
+        return run_drom_command(args.payload_arg, json_mode=json_mode)
     rejected = fail_unknown_result_template(command, result_template, json_mode=json_mode)
     if rejected is not None:
         return rejected
@@ -129,6 +133,7 @@ def response_processing() -> bool:
         AnswerResult.MAKE_PRICE_BY_SUPPLIER: run_make_price_by_supplier,
         AnswerResult.UPDATE_ALL_SUPPLIER_PRICES: run_update_all_supplier_prices,
         AnswerResult.SHOW_HELP: run_show_help,
+        AnswerResult.SEND_DROM: run_drom_menu,
     }
     try_call(handlers[action])
     return True

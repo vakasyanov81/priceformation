@@ -19,6 +19,7 @@ def test_assigned_keys_reserve_activation_before_help() -> None:
         AnswerResult.MAKE_PRICE_BY_SUPPLIER: '1',
         AnswerResult.UPDATE_ALL_SUPPLIER_PRICES: '2',
         AnswerResult.SHOW_HELP: '4',
+        AnswerResult.SEND_DROM: '5',
         AnswerResult.EXIT: 'q',
     }
     assert activation == '3'
@@ -27,7 +28,7 @@ def test_assigned_keys_reserve_activation_before_help() -> None:
 def test_menu_items_order_and_keys() -> None:
     """клавиши назначаются по порядку расположения; активация поставщиков занимает номер 3"""
     keys = [menu_item.key for menu_item in MENU_ITEMS]
-    assert keys == ['1', '2', '4', 'q']
+    assert keys == ['1', '2', '4', '5', 'q']
     assert ACTIVATION_KEY == '3'
     assert [menu_item.action for menu_item in MENU_ITEMS] == list(ANSWER_MAP.values())
 
@@ -37,6 +38,6 @@ def test_index_by_key() -> None:
     assert index_by_key('1') == 0
     assert index_by_key('2') == 1
     assert index_by_key('4') == 2
-    assert index_by_key('q') == 3
+    assert index_by_key('q') == 4
     assert index_by_key('3') is None
     assert index_by_key('') is None
