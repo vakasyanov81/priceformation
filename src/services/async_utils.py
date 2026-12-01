@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from domain.exceptions import CoreExceptionError, SupplierNotHavePricesError
+from infrastructure.logging.exception_logging import was_exception_logged
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,8 @@ def try_call_with_result[ReturnValue](
     try:
         outcome = method(**kwargs)
     except SupplierNotHavePricesError as exc:
-        logger.warning(f'{exc}')
+        if not was_exception_logged(exc):
+            logger.warning(f'{exc}')
         sys.exit(1)
     except CoreExceptionError as exc:
         logger.error(f'{exc}')
