@@ -4,7 +4,20 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
+from domain.exceptions import SupplierNotHavePricesError
 from domain.protocols import ConfigProvider
+from parsers.base_parser.base_parser_config import ParserParams
+
+
+def missing_prices_error(parser_params: ParserParams) -> SupplierNotHavePricesError:
+    """Подсказать папку поставщика и маски файлов нужной секции."""
+    supplier = parser_params.supplier
+    templates = ', '.join(parser_params.file_templates)
+    return SupplierNotHavePricesError(
+        f'Прайсов у поставщика ({supplier.name}) не обнаружено! '
+        f'Положите файлы в папку «file_prices/{supplier.folder_name}» в каталоге приложения. '
+        f'Имена файлов с расширениями должны соответствовать одной из масок: {templates}.'
+    )
 
 
 class PriceSource(Protocol):

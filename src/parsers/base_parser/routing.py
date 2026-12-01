@@ -3,8 +3,8 @@
 from collections import defaultdict
 from pathlib import Path
 
-from domain.exceptions import SupplierNotHavePricesError
 from parsers.base_parser.base_parser_config import ParseParamsSupplier, ParserParams
+from parsers.base_parser.price_source import missing_prices_error
 from parsers.base_parser.protocols import FileReaderProtocol
 from parsers.base_parser.routing_rows import (
     log_unrouted,
@@ -60,8 +60,7 @@ class VendorRouting:
             self._resolved = True
         files = self._section_paths[section_id]
         if not files:
-            supplier_name = self._section_params[section_id].supplier.name
-            raise SupplierNotHavePricesError(f'Прайсов у поставщика ({supplier_name}) не обнаружено!')
+            raise missing_prices_error(self._section_params[section_id])
         return files
 
     def read_rows(self, section_id: str) -> list[dict[str, object]]:
