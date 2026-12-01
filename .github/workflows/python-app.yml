@@ -8,6 +8,10 @@ name: Lint and check types and tests
     branches:
       - master
 
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -23,7 +27,7 @@ jobs:
         with:
           python-version-file: "pyproject.toml"
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.0
       - name: Install project dependency
         run: uv sync --locked --all-extras --dev
       - name: Test coverage

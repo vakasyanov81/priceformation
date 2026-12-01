@@ -26,11 +26,11 @@ class SmtpAccount:
 def get_drom_account() -> SmtpAccount:
     """Прочитать настройки SMTP из окружения и .env проекта."""
     load_dotenv()
-    host = os.getenv('DROM_SMTP_HOST', '').strip()
-    login = os.getenv('DROM_SMTP_LOGIN', '').strip()
-    password = os.getenv('DROM_SMTP_PASSWORD', '')
+    host = os.getenv('MAIL_SMTP_HOST', '').strip()
+    login = os.getenv('MAIL_LOGIN', '').strip()
+    password = os.getenv('MAIL_PASSWORD', '')
     if not all((host, login, password)):
-        raise CoreExceptionError('Укажите DROM_SMTP_HOST, DROM_SMTP_LOGIN и DROM_SMTP_PASSWORD в .env.')
+        raise CoreExceptionError('Укажите MAIL_SMTP_HOST, MAIL_LOGIN и MAIL_PASSWORD в .env.')
     return SmtpAccount(host, login, password)
 
 

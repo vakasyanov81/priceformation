@@ -15,15 +15,18 @@ _AKB = 'price_drom_akb_2026-12-01.xlsx'
 _COMMAND = 'send_drom_prices'
 _TIRE_RECIPIENT = 'tires@example.org'
 _AKB_RECIPIENT = 'batteries@example.org'
+_SMTP_HOST = 'smtp.example.org'
+_MAIL_LOGIN = 'bot@example.org'
+_SMTP_FIXTURE = 'fixture'
 _SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
 
 
 @pytest.fixture
 def result_folder(fake_config_provider: FakeConfigProvider, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Результаты и настройки SMTP в изолированном окружении."""
-    monkeypatch.setenv('DROM_SMTP_HOST', 'smtp.example.org')
-    monkeypatch.setenv('DROM_SMTP_LOGIN', 'bot@example.org')
-    monkeypatch.setenv('DROM_SMTP_PASSWORD', 'fixture')
+    monkeypatch.setenv('MAIL_SMTP_HOST', _SMTP_HOST)
+    monkeypatch.setenv('MAIL_LOGIN', _MAIL_LOGIN)
+    monkeypatch.setenv('MAIL_PASSWORD', _SMTP_FIXTURE)
     monkeypatch.setenv('DROM_TIRE_RECIPIENT', _TIRE_RECIPIENT)
     monkeypatch.setenv('DROM_AKB_RECIPIENT', _AKB_RECIPIENT)
     folder = Path(fake_config_provider.result_folder())
@@ -40,6 +43,8 @@ def test_json_sends_latest_workbooks_to_separate_recipients(
     with patch(_SMTP) as smtp:
         server = smtp.return_value.__enter__.return_value
         assert _run_machine([_COMMAND, 'all', '--json']) == 0
+    assert smtp.call_args.args[0] == _SMTP_HOST
+    server.login.assert_called_with(_MAIL_LOGIN, _SMTP_FIXTURE)
     messages = [call.args[0] for call in server.send_message.call_args_list]
     assert [message['To'] for message in messages] == [_TIRE_RECIPIENT, _AKB_RECIPIENT]
     assert [_attachment(message) for message in messages] == [
@@ -76,12 +81,12 @@ def test_requires_smtp_settings(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     (result_folder / _TIRE).touch()
-    monkeypatch.setenv('DROM_SMTP_PASSWORD', '')
+    monkeypatch.setenv('MAIL_PASSWORD', '')
     with patch(_SMTP) as smtp:
         assert _run_machine([_COMMAND, 'tire', '--json']) == 1
     smtp.assert_not_called()
     report = json.loads(capsys.readouterr().out)
-    assert 'DROM_SMTP_PASSWORD' in report['error']['message']
+    assert 'MAIL_PASSWORD' in report['error']['message']
 
 
 def test_human_cli_returns_error_on_smtp_failure(result_folder: Path) -> None:
