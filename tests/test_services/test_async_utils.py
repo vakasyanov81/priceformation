@@ -1,12 +1,13 @@
 """tests for try_call helper"""
 
-from logging import ERROR, WARNING
+from logging import ERROR, WARNING, getLogger
 from unittest.mock import MagicMock, patch
 
 import pytest
 from log_watch import LoggerWatcher
 
 from domain.exceptions import CoreExceptionError, SupplierNotHavePricesError
+from infrastructure.logging.exception_logging import log_exception_once
 from services.async_utils import try_call
 
 _ASYNC_LOGGER = 'services.async_utils'
@@ -30,6 +31,18 @@ def test_try_call_supplier_error_exits(watch_logger: LoggerWatcher) -> None:
 
     assert entries() == [(WARNING, 'нет прайса')]
     mock_exit.assert_called_once_with(1)
+
+
+def test_try_call_does_not_repeat_logged_supplier_error(watch_logger: LoggerWatcher) -> None:
+    entries = watch_logger(_ASYNC_LOGGER)
+    error = SupplierNotHavePricesError('нет прайса')
+    log_exception_once(getLogger('services.parse_orchestrator'), 'Ошибка разбора прайса // нет прайса', error)
+
+    with pytest.raises(SystemExit) as exit_info:
+        try_call(MagicMock(side_effect=error))
+
+    assert exit_info.value.code == 1
+    assert not entries()
 
 
 def test_try_call_keyboard_interrupt() -> None:
