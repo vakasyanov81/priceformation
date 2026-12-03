@@ -25,7 +25,7 @@ dev = [
     "pytest-cov==7.1.0",
     "black==26.10.1",
     "ruff==0.17.6",
-    "pytest-testmon==2.3.1",
+    "pytest-testmon==2.4.0",
     "pytest-randomly==5.1.0",
     "pytest-xdist==3.8.0",
     "wemake-python-styleguide==1.9.0",
