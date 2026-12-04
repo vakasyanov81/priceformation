@@ -21,7 +21,7 @@ type _ListEntry = tuple[frozenset[bytes], str | None, str]
 _ALLOWED_EXTENSIONS = ('.xls', '.xlsx')
 _PRICE_STEM = 'price'
 _STATUS_OK = 'OK'
-_MSG_FOLDER_FAILED = 'Не удалось открыть папку {folder!r}'
+_MSG_FOLDER_FAILED = 'Не удалось открыть папку {folder!r} (IMAP {status}): {reason}'
 _LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\)\s+(?P<delimiter>(?i:NIL)|"(?:\\.|[^"])*")\s+(?P<name>.+)$')
 _MAILBOX_SPECIALS = frozenset('(){ %*"\\')
 _NOSELECT = b'\x5cNoselect'
@@ -35,11 +35,18 @@ def connect(host: str, port: int, folder: str, credentials: MailCredentials) -> 
     except imaplib.IMAP4.error:
         client.logout()
         raise
-    status, _ = client.select(_mailbox_arg(folder), True)
+    status, response = client.select(_mailbox_arg(folder), True)
     if status != _STATUS_OK:
         client.logout()
-        raise MailConnectionError(_MSG_FOLDER_FAILED.format(folder=folder))
+        reason = _select_failure_reason(response)
+        raise MailConnectionError(_MSG_FOLDER_FAILED.format(folder=folder, status=status, reason=reason))
     return client
+
+
+def _select_failure_reason(response: list[Any]) -> str:
+    """Текст отказа IMAP-сервера в одну строку."""
+    raw = b' '.join(part for part in response if isinstance(part, bytes))
+    return ' '.join(raw.decode('utf-8', 'replace').split()) or 'сервер не указал причину'
 
 
 def list_price_folders(client: ImapClient, root: str) -> list[str]:
