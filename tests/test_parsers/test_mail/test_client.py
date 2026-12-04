@@ -355,13 +355,13 @@ def test_connect_login_error_logs_out(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_connect_folder_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Недоступная папка — MailConnectionError и logout."""
+    """Ошибка открытия папки сохраняет ответ сервера и закрывает соединение."""
     fake = MagicMock()
     fake.login.return_value = ('OK', [b''])
-    fake.select.return_value = ('NO', [b''])
+    fake.select.return_value = ('NO', [b'[NONEXISTENT] Mailbox does not exist'])
     monkeypatch.setattr(imaplib, 'IMAP4_SSL', MagicMock(return_value=fake))
 
-    with pytest.raises(MailConnectionError, match='INBOX'):
+    with pytest.raises(MailConnectionError, match=r'INBOX.*NO.*\[NONEXISTENT\] Mailbox does not exist'):
         connect(_ACCOUNT.host, _ACCOUNT.port, _ACCOUNT.folder, _CREDENTIALS)
 
     fake.logout.assert_called_once()

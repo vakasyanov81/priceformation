@@ -2,7 +2,7 @@
   "imap": {
     "host": "imap.timeweb.ru",
     "port": 993,
-    "folder": "Price"
+    "folder": "INBOX.Price"
   },
   "profiles": {
     "plant": {
