@@ -21,7 +21,7 @@ pf = "app.run:main"
 dev = [
     "openpyxl==3.1.5",
     "pytest==9.2.0",
-    "mutmut==3.8.1",
+    "mutmut==3.9.0",
     "pytest-cov==7.1.0",
     "black==26.10.1",
     "ruff==0.17.6",
