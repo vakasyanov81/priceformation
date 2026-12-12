@@ -72,6 +72,7 @@ def test_normalize_size_chunks(raw: str, expected: str) -> None:
         ('Шина 155/65R13 Armstrong 73T', False, 'Алтайшина 155/65R13 Armstrong 73T'),
         ('Шина Nortec', True, 'Nortec'),
         ('Шина', False, 'Алтайшина'),
+        ('шип', False, 'шип'),
         ('155/65R13 Armstrong', False, '155/65R13 Armstrong'),
     ],
 )
@@ -127,6 +128,50 @@ def test_tire_compose_four_tochki_delegates() -> None:
     row = RowItem({'width': '205', 'diameter': 'R18'})
 
     assert strategy.prepare(row) == '205R18'
+
+
+@pytest.mark.parametrize(
+    ('raw_size', 'diameter', 'size'),
+    [('245/45r17', '17', '245/45R17'), ('P245/45zr17', 'ZR17', '245/45ZR17')],
+)
+def test_tire_compose_four_tochki_accepts_lowercase_radial_size(raw_size: str, diameter: str, size: str) -> None:
+    row = RowItem({'title': f'{raw_size} Brand Model 99W', 'manufacturer_name': 'Brand'})
+
+    assert TireCompose('four_tochki').prepare(row) == f'{size} Brand Model 99W'
+    assert row.tire.width == '245'
+    assert row.tire.height_percent == '45'
+    assert row.tire.diameter == diameter
+
+
+@pytest.mark.parametrize(
+    ('tire_type', 'axis', 'marks', 'expected_suffix'),
+    [
+        ('loader', 'КаРьЕрная', 'm&s', ' M+S Карьерная'),
+        ('грузовая', 'РуЛ.ось', '3pMsF', ' 3PMSF Рулевая'),
+        ('легковая', 'ведущая', None, ''),
+        ('loader', None, None, ''),
+        ('грузовая', None, None, ''),
+    ],
+)
+def test_tire_compose_four_tochki_season_markers_and_axis(
+    tire_type: str,
+    axis: str | None,
+    marks: str | None,
+    expected_suffix: str,
+) -> None:
+    row = RowItem(
+        {
+            'width': '11',
+            'diameter': '16',
+            'manufacturer_name': 'Armour',
+            'model': 'TI300',
+            'tire_type': tire_type,
+            'axis': axis,
+            'inscription_on_the_side': marks,
+        },
+    )
+
+    assert TireCompose('four_tochki').prepare(row) == f'11R16 Armour TI300{expected_suffix}'
 
 
 def test_disk_compose_builds_disk_title() -> None:
@@ -185,6 +230,15 @@ def test_manufacturer_from_category_skips_when_present() -> None:
     strategy.prepare(row)
 
     assert row.identity.title == 'Triangle Sportex'
+
+
+@pytest.mark.parametrize('title', ['', 'Triangle'])
+def test_manufacturer_from_category_can_return_brand_alone(title: str) -> None:
+    strategy = ManufacturerFromCategory(lambda: 'Triangle')
+    row = RowItem({'title': title, 'price_opt': 1000})
+
+    assert strategy.prepare(row) == 'Triangle'
+    assert row.identity.brand == 'Triangle'
 
 
 def test_manufacturer_from_category_without_price_keeps_title() -> None:

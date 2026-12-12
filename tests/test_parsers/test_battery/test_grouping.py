@@ -8,7 +8,7 @@ import pytest
 from domain.battery.duplicate import BatteryDuplicate
 from domain.battery.item import BatteryItem
 from domain.battery.result import BatteryResult
-from parsers.battery.group_keys import identity_key
+from parsers.battery.group_keys import identity_key, optional_key, resolve_optional
 from parsers.battery.grouping import group_batteries
 from parsers.battery.handler import BatteryHandler
 from parsers.battery.offer_repeats import unique_offers
@@ -41,6 +41,15 @@ def _position(**changes: object) -> BatteryItem:
 
 def _group_ids(package: BatteryResult) -> list[int]:
     return [position.duplicate.group_id for position in package.positions]
+
+
+@pytest.mark.parametrize('variant_count', [3, 5])
+def test_resolve_optional_requires_variants_for_exactly_all_key_parts(variant_count: int) -> None:
+    key = optional_key(_position())
+    variants: list[set[object]] = [set() for _ in range(variant_count)]
+
+    with pytest.raises(ValueError, match='zip'):
+        resolve_optional(key, variants)
 
 
 def test_different_articles_and_suppliers_keep_independent_offers() -> None:

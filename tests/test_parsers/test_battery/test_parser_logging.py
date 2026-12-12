@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from openpyxl import Workbook
 
 from infrastructure.config.fake_config_provider import FakeConfigProvider
 from parsers.base_parser.base_parser_config import ParseParamsSupplier, ParserParams, make_parse_config
@@ -17,6 +18,29 @@ from parsers.battery.parser import BatteryParser
 from parsers.vendor_config.battery_settings import BatterySettings
 from parsers.vendor_config.group_models import BatteryConfig
 from parsers.vendor_config.models import VendorConfig
+
+
+def test_battery_parser_without_vendor_reads_workbook(tmp_path: Path) -> None:
+    provider = FakeConfigProvider(tmp_path)
+    price_folder = Path(provider.price_folder('plant'))
+    price_folder.mkdir(parents=True)
+    workbook = Workbook()
+    workbook.worksheets[0].append(['001', 'XTREME Arctic 60', 1, 5500])
+    workbook.save(price_folder / 'battery.xlsx')
+    parser_params = ParserParams(
+        supplier=ParseParamsSupplier('plant', 'План-Т', 'plant_batteries'),
+        start_row=1,
+        sheet_info='',
+        columns={0: 'code', 1: 'title', 2: 'rest_count', 3: 'price_recommended'},
+        stop_words=(),
+        file_templates=('*.xlsx',),
+        sheet_indexes=(),
+    )
+    config = make_parse_config(parser_params, config_provider=provider)
+
+    package = BatteryParser(config, BatteryHandler(BatterySettings(), 'План-Т')).parse()
+
+    assert [position.identity.code for position in package.positions] == ['001']
 
 
 def _parser() -> BatteryParser:

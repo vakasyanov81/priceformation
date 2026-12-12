@@ -192,3 +192,17 @@ def test_doh_addresses_logs_failed_providers(monkeypatch: pytest.MonkeyPatch, wa
     assert len(texts) == 2
     assert texts[0].startswith("DoH https://cloudflare-dns.com/dns-query, хост 'imap.example.ru': ")
     assert texts[1] == "DoH https://dns.google/resolve, хост 'imap.example.ru': OSError('google down')"
+
+
+def test_doh_failure_logs_endpoint_without_query(
+    monkeypatch: pytest.MonkeyPatch,
+    watch_logger: LoggerWatcher,
+) -> None:
+    endpoint = 'https://dns.example.ru/resolve'
+    monkeypatch.setattr(mail_doh, '_DOH_URLS', (endpoint + '?name={host}&hint=what?where',))
+    _patch_urlopen(monkeypatch, [OSError('provider down')])
+    entries = watch_logger(mail_doh.__name__)
+
+    assert not mail_doh._doh_addresses('imap.example.ru')
+
+    assert entries() == [(logging.WARNING, f"DoH {endpoint}, хост 'imap.example.ru': OSError('provider down')")]

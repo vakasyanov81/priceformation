@@ -8,6 +8,7 @@ import pytest
 from domain.exceptions import ConfigValidationError
 from domain.product_groups import ProductGroup
 from parsers.writer.output_names import output_file_name, validate_sheet_name
+from parsers.writer.output_paths import register_paths
 from parsers.writer.output_validation import validate_outputs
 from parsers.writer.templates.all_templates import all_writer_templates
 from parsers.writer.templates.group_output import (
@@ -92,6 +93,7 @@ def test_sheet_name_allows_excel_maximum_length() -> None:
         'lpt1.xlsx',
         'price.xls',
         'a.xlsx ',
+        'a.xlsx.',
         'a?.xlsx',
         'a\nb.xlsx',
         '{other}.xlsx',
@@ -204,6 +206,21 @@ def test_path_collision_names_group_owner() -> None:
         validate_outputs([_output(_group(), batteries)], {TIRES, BATTERIES}, schemas=SCHEMAS)
     assert str(error.value).startswith("Шаблон example → batteries → file_name: путь 'price_")
     assert ".xlsx' уже занят: Шаблон example → tire_and_disk" in str(error.value)
+
+
+def test_workbook_path_can_repeat_but_group_jsonl_path_cannot() -> None:
+    group = _group(file_name=None)
+    output = TemplateOutput('example', OutputMode.WORKBOOK_SHEETS, (group,), 'shared.xlsx')
+    paths: dict[str, str] = {}
+    register_paths(output, group, '2026-11-12', paths)
+
+    with pytest.raises(ConfigValidationError) as error:
+        register_paths(output, group, '2026-11-12', paths)
+
+    assert str(error.value) == (
+        "Шаблон example → tire_and_disk → file_name: путь 'shared_tire_and_disk.jsonl' "
+        'уже занят: Шаблон example → tire_and_disk'
+    )
 
 
 def test_invalid_sheet_name_includes_template_location() -> None:

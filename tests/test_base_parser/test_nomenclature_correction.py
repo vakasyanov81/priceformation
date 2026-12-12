@@ -1,9 +1,11 @@
 """tests for nomenclature title correction"""
 
+import logging
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from log_watch import LoggerWatcher, texts_at
 from python_calamine import WorksheetNotFound
 
 from domain.config_context import get_config_provider
@@ -60,9 +62,13 @@ def test_corrected_title_cache() -> None:
     noc.clear_nomenclature_cache()
 
 
-def test_invalid_file_raises_error(fake_config_provider: FakeConfigProvider) -> None:
+def test_invalid_file_raises_error(
+    fake_config_provider: FakeConfigProvider,
+    watch_logger: LoggerWatcher,
+) -> None:
     """битый xlsx — CalamineError/ZipError обёрнуты в NomenclatureCorrectionFileError"""
-    _write_nomenclature(fake_config_provider, b'garbage')
+    file_path = _write_nomenclature(fake_config_provider, b'garbage')
+    entries = watch_logger(noc.__name__)
     with (
         pytest.raises(
             noc.NomenclatureCorrectionFileError,
@@ -70,6 +76,13 @@ def test_invalid_file_raises_error(fake_config_provider: FakeConfigProvider) -> 
         ),
     ):
         noc.load_file(get_config_provider())
+
+    errors = texts_at(entries(), logging.ERROR)
+    assert len(errors) == 1
+    message = errors[0]
+    assert f'Путь: {file_path}' in message
+    assert 'Traceback (most recent call last):' in message
+    assert 'CalamineWorkbook.from_path(file_path)' in message
 
 
 def test_missing_sheet_raises_error(fake_config_provider: FakeConfigProvider) -> None:

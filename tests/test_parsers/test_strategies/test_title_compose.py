@@ -1,5 +1,6 @@
 """Обёртка `title.compose`: название шины из полей позиции в каноническом порядке."""
 
+from collections.abc import Callable
 from unittest.mock import MagicMock
 
 import pytest
@@ -8,6 +9,7 @@ from domain.row_item.row_item import RowItem
 from parsers.base_parser.alias_container import AliasContainer
 from parsers.base_parser.base_finder import BaseFinder
 from parsers.strategies.normalize import NormalizeTitle
+from parsers.strategies.title import DiskComposeTochki
 from parsers.strategies.title_compose import TitleFromFields, titles_not_composed_message
 from parsers.strategies.title_params import ParamsFromTitle
 from parsers.strategies.title_registry import make_title_strategy
@@ -311,10 +313,11 @@ def test_disk_title_keeps_suffix_from_supplier_text() -> None:
     assert _compose(row) == '7.5x16 5x114.3 ET49.5 67.1 MGMF Replay HND369 усил.'
 
 
-def test_disk_model_brackets_are_not_duplicated_in_suffix() -> None:
-    """Скобки из полной модели удаляются из исходного хвоста и не повторяются в title."""
+@pytest.mark.parametrize('compose', [_compose, DiskComposeTochki().prepare])
+def test_disk_model_brackets_are_not_duplicated_in_suffix(compose: Callable[[RowItem], str | None]) -> None:
+    """Обе стратегии сохраняют толщину и включают скобки модели только один раз."""
     row = _zapaska_disk(
-        '5,5x14/4x100 ET43 D60,1 R004 (Logan) BL',
+        '5,5x14/4x100 ET43 D60,1 R004 (Logan) BL (12,5   мм) (ABC)',
         manufacturer_name='RST',
         model='R004 (Logan)',
         width='5.5',
@@ -326,7 +329,16 @@ def test_disk_model_brackets_are_not_duplicated_in_suffix() -> None:
         color='BL',
     )
 
-    assert _compose(row) == '5.5x14 4x100 ET43 60.1 BL RST R004 (Logan)'
+    assert compose(row) == '5.5x14 4x100 ET43 60.1 BL RST R004 (Logan) (12.5 мм) (ABC)'
+    assert row.disk.disk_thickness == '12.5'
+
+
+def test_disk_without_prepared_title_or_required_fields_keeps_empty_title() -> None:
+    row = _zapaska_disk('Диск 6.0x15 4x98 ET35', width='6.0', diameter='15')
+    strategy = TitleFromFields(MagicMock(prepare=MagicMock(return_value=None)))
+
+    assert strategy.prepare(row) == ''
+    assert row.vendor.title_not_composed is True
 
 
 def test_disk_without_model_keeps_supplier_text_and_is_marked() -> None:

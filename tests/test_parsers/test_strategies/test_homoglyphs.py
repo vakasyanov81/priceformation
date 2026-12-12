@@ -34,6 +34,8 @@ def test_is_latin_boundaries(char: str, expected: bool) -> None:
         ('я', True),
         ('Ё', True),
         ('ё', True),
+        ('[', False),
+        ('Ѐ', False),
         ('`', False),
     ],
 )
@@ -115,6 +117,12 @@ def test_fix_token_reports_equal_alphabets_without_digit_as_unresolved() -> None
     assert fix_token('АA') == ('АA', True)
 
 
+def test_fix_token_preserves_unresolved_part_even_with_latin_sibling() -> None:
+    word = 'Каzантип-Patriot'
+
+    assert fix_token(word) == (word, True)
+
+
 def test_fix_text_keeps_spaces_and_collects_fixes() -> None:
     """Пробелы сохраняются; список содержит «было → стало» и подозрительные токены."""
     text, fixes = fix_text('195/75  R16С TТ Каzантип')
@@ -136,6 +144,16 @@ def test_fix_row_homoglyphs_fixes_title_and_technical_fields(caplog: pytest.LogC
     assert row.tire.layering == '8PR'
     assert fixes.fixed == [('215/75R16С', '215/75R16C'), ('TТ', 'TT'), ('Н', 'H')]
     assert 'исправлена' in caplog.text
+
+
+def test_fix_row_homoglyphs_keeps_title_absent_when_fixing_fields() -> None:
+    row = RowItem({'index_velocity': 'Н'})
+
+    fixes = fix_row_homoglyphs(row)
+
+    assert row.to_dict() == {'index_velocity': 'H'}
+    assert fixes.fixed == [('Н', 'H')]
+    assert fixes.suspects == []
 
 
 def test_fix_row_homoglyphs_logs_suspects(caplog: pytest.LogCaptureFixture) -> None:

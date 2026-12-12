@@ -67,6 +67,7 @@ def test_battery_only_config_has_no_tire_sections() -> None:
     assert config.sections == ()
     assert len(config.product_groups) == 1
     assert config.product_groups[0].id is ProductGroup.BATTERIES
+    assert config.all_sections[0].catalog_name == ''
 
 
 @pytest.mark.parametrize('groups', [None, [], {}, 'tire_and_disk', [None]])

@@ -58,7 +58,7 @@ _TEST_PARAMS = ParserParams(
 )
 
 
-def _mock_parse_config() -> ParseConfiguration:
+def _mock_parse_config(*, black_list: tuple[str, ...] = ()) -> ParseConfiguration:
     """Минимальный ParseConfiguration для тестов."""
     mock = MagicMock(spec=ParseConfiguration)
     mock.parser_params = _TEST_PARAMS
@@ -66,6 +66,7 @@ def _mock_parse_config() -> ParseConfiguration:
     mock.config_provider = get_config_provider()
     mock.routing = None
     mock.manufacturer_aliases.return_value = {}
+    mock.black_list.return_value = list(black_list)
     return mock
 
 
@@ -171,6 +172,21 @@ def test_handler_factory_passes_provider_and_vendor_folder() -> None:
     assert warehouse_filter is not None
     assert warehouse_filter._folder == 'vendor'
     assert warehouse_filter._config_provider is provider
+
+
+@pytest.mark.parametrize('use_factory', [False, True])
+def test_handler_records_rejected_title_in_own_stats(use_factory: bool) -> None:
+    blocked_title = 'Шина из чёрного списка'
+    parse_config = _mock_parse_config(black_list=(blocked_title,))
+    if use_factory:
+        vendor_config = VendorConfig(folder='vendor', code='c', name='n')
+        group = make_tire_and_disk_handler(_section(), vendor_config, parse_config)
+    else:
+        group = TireAndDiskHandler(settings=ParserSettings(parse_config))
+    position = group.create_position({'title': blocked_title})
+
+    assert group.process([position]).positions == ()
+    assert group.stats.black_list_skips == 1
 
 
 def test_group_sections_keep_independent_columns_and_behavior() -> None:

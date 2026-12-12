@@ -150,6 +150,14 @@ def test_normalize_title_normalizes_matched_title_without_declared_model() -> No
     assert actual.identity.model == 'XTREME +EFB'
 
 
+def test_normalize_title_rejects_declared_empty_line() -> None:
+    position = _battery_handler().create_position(_fields(title='XXXX 60'))
+    position = replace(position, identity=replace(position.identity, model=''))
+
+    with pytest.raises(ValueError, match='не совпадает с названием'):
+        normalize_title(position, ('XXXX',))
+
+
 def test_line_matching_normalizes_case_and_spaces_without_removing_words() -> None:
     battery_handler = _battery_handler()
     position = battery_handler.create_position(_fields(title='  xtreme  ARCTIC 100 обр ', model='xtreme Arctic'))

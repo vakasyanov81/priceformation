@@ -171,6 +171,14 @@ def test_column_canonical_without_context_uses_default_finder() -> None:
     assert strategy.resolve(RowItem({'type_production': 'Грузовая'})) == 'Грузовая шина'
 
 
+@pytest.mark.parametrize('raw_type', [None, ''])
+def test_column_canonical_resolves_missing_type_from_empty_mapping_key(raw_type: str | None) -> None:
+    config = CategoryConfig.from_dict({'map': {'': 'Грузовая шина'}}, 'category')
+    strategy = ColumnCanonicalCategory.from_config(config)
+
+    assert strategy.resolve(RowItem({'type_production': raw_type})) == 'Грузовая шина'
+
+
 def test_header_rows_updates_state_on_category_row() -> None:
     strategy = HeaderRowsCategory()
 

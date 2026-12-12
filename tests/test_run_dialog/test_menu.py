@@ -2,8 +2,10 @@
 
 import contextlib
 import logging
+import signal
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from types import FrameType
 from unittest.mock import MagicMock
 
 import pytest
@@ -64,6 +66,22 @@ class _StubProvider:
 
     def resolve(self, _interface: object) -> _FakeVendorService:
         return self._service
+
+
+@contextlib.contextmanager
+def _fail_on_lost_exit(seconds: float = 1.0) -> Iterator[None]:
+    """Сторожевой таймер: цикл без выхода падает по AssertionError, а не висит в тесте."""
+
+    def _raise(_signum: int, _frame: FrameType | None) -> None:
+        raise AssertionError('navigate не завершился по конечной последовательности клавиш')
+
+    previous = signal.signal(signal.SIGALRM, _raise)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def _keys(*sequence: Key) -> Callable[[], KeyPress]:
@@ -129,6 +147,19 @@ def test_exit_key_returns_exit(_interactive: _FakeVendorService, monkeypatch: py
     """q/Esc выходит из меню."""
     monkeypatch.setattr(navigation, 'read_key', _keys(Key.EXIT))
     assert ask_action() is AnswerResult.EXIT
+
+
+@pytest.mark.skipif(not hasattr(signal, 'SIGALRM'), reason='сторожевой таймер требует SIGALRM')
+def test_navigate_exits_on_first_action_without_extra_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Конечная последовательность: выход по q завершает цикл без лишнего чтения."""
+    reader = MagicMock(side_effect=_keys(Key.EXIT))
+    monkeypatch.setattr(navigation, 'read_key', reader)
+    view = navigation.MenuView(MagicMock(), build_rows([], expanded=False))
+
+    with _fail_on_lost_exit():
+        assert navigation.navigate(view) is AnswerResult.EXIT
+
+    assert reader.call_count == 1
 
 
 @pytest.mark.parametrize(

@@ -2,9 +2,11 @@
 tests parse xlsx file
 """
 
+from pathlib import Path
 from typing import Any
 
 import pytest
+from xlsxwriter import Workbook
 
 from domain.config_context import get_config_provider
 from domain.exceptions import CoreExceptionError
@@ -122,9 +124,10 @@ def _row_reader(**reader_params: Any) -> XlsReader:
     return reader
 
 
-def test_next_row_values_truncates_to_max_columns() -> None:
+@pytest.mark.parametrize('row', [['a', 'b'], ['a', 'b', 'c']])
+def test_next_row_values_keeps_at_most_max_columns(row: list[str]) -> None:
     reader = _row_reader(max_columns=2)
-    assert reader.next_row_values([['a', 'b', 'c']]) == ['a', 'b']
+    assert reader.next_row_values([row]) == ['a', 'b']
 
 
 def test_next_row_values_allows_exactly_max_rows() -> None:
@@ -258,6 +261,8 @@ def test_next_row_values_past_sheet_end_is_empty_row() -> None:
     assert reader.cur_row_values == [None]
     assert reader.skipped_empty_rows == 1
     assert _read_until_end(reader, sheet) == []
+    assert reader.skipped_empty_rows == __SKIPPED_EMPTY_ROW__
+    assert reader.next_row_values(sheet) is False
 
 
 def test_raw_tables_keep_source_values_sheet_and_row_numbers() -> None:
@@ -297,10 +302,13 @@ def test_raw_tables_allow_exact_row_limit_and_limit_columns() -> None:
     assert rows[1].fields == {'0': SHEET_2[0]['col_0']}
 
 
-def test_raw_tables_keep_empty_sheet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Пустая вкладка возвращает пустую таблицу без чтения первой строки."""
-    reader = make_reader()
-    monkeypatch.setattr(reader, '_load_sheet', lambda _name: [])
+def test_raw_tables_keep_empty_sheet(tmp_path: Path) -> None:
+    """Пустая вкладка реальной XLSX-книги возвращает пустую таблицу."""
+    path = tmp_path / 'empty_sheet.xlsx'
+    with Workbook(str(path)) as workbook:
+        workbook.add_worksheet('Данные').write(0, 0, 'Позиция')
+        workbook.add_worksheet('Пусто')
+    reader = XlsReader.get_instance(str(path), _PARSE_PARAMS)
 
     tables = read_raw_tables(reader, [1])
 

@@ -1,6 +1,10 @@
 """tests for BaseFinder alias search."""
 
+import contextlib
+import signal
+from collections.abc import Iterator
 from pathlib import Path
+from types import FrameType
 
 import pytest
 
@@ -9,6 +13,22 @@ from parsers.base_parser.alias_container import AliasContainer
 from parsers.base_parser.alias_search import _has_word_boundaries, find_bounded
 from parsers.base_parser.base_finder import BaseFinder
 from parsers.data_provider.manufacturer_aliases import ManufacturerAliasesProviderFromUserConfig, aliases_for_finder
+
+
+@contextlib.contextmanager
+def _fail_on_lost_search(seconds: float = 1.0) -> Iterator[None]:
+    """Сторожевой таймер: поиск без продвижения позиции падает по AssertionError, а не висит в тесте."""
+
+    def _raise(_signum: int, _frame: FrameType | None) -> None:
+        raise AssertionError('find_bounded не завершил поиск: позиция не продвигается')
+
+    previous = signal.signal(signal.SIGALRM, _raise)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def test_title_lower_none_before_find() -> None:
@@ -24,12 +44,26 @@ def test_find_empty_alias_returns_minus_one() -> None:
 
 def test_find_returns_first_bounded_occurrence() -> None:
     """Следующее совпадение ищется вперёд от позиции, а не с конца строки."""
-    assert find_bounded('xbrand brand brand', 'brand') == 7
+    with _fail_on_lost_search():
+        assert find_bounded('xbrand brand brand', 'brand') == 7
 
 
 def test_find_symbol_alias_after_rejected_occurrence() -> None:
     """Небуквенный алиас может иметь допустимое совпадение сразу после отвергнутого."""
-    assert find_bounded('a++ ', '+') == 2
+    with _fail_on_lost_search():
+        assert find_bounded('a++ ', '+') == 2
+
+
+def test_find_only_inside_word_terminates_without_match() -> None:
+    """Совпадение только внутри слова: поиск завершается -1, а не зацикливается на отвергнутой позиции."""
+    with _fail_on_lost_search():
+        assert find_bounded('nortecx', 'nortec') == -1
+
+
+def test_find_bounded_after_rejected_inside_word_occurrence() -> None:
+    """Отвергнутое вхождение внутри слова не мешает найти следующее отдельное вхождение."""
+    with _fail_on_lost_search():
+        assert find_bounded('nortecx nortec ', 'nortec') == 8
 
 
 def test_has_word_boundaries_rejects_alnum_before() -> None:
@@ -78,4 +112,5 @@ def test_find_alias_boundaries(
 ) -> None:
     """Поиск сохраняет границы, регистр и первое допустимое совпадение алиаса."""
     finder = BaseFinder(AliasContainer({alias: ()}))
-    assert finder.find_word_in_title(title) == (expected_canonical, expected_found)
+    with _fail_on_lost_search():
+        assert finder.find_word_in_title(title) == (expected_canonical, expected_found)

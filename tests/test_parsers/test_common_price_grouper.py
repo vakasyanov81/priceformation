@@ -384,8 +384,9 @@ def test_empty_disk_field_matches_filled(field: str, filled: Any) -> None:
     _assert_grouped(_disk_row(), _disk_high(**{field: filled}))
 
 
-def test_disk_color_case_does_not_split_group() -> None:
-    _assert_grouped(_disk_row(color='Black'), _disk_high(color=' black '))
+@pytest.mark.parametrize(('left', 'right'), [('Black', ' black '), ('\u212ahaki', 'khaki')])
+def test_disk_color_case_does_not_split_group(left: str, right: str) -> None:
+    _assert_grouped(_disk_row(color=left), _disk_high(color=right))
 
 
 def test_reference_priority_is_preserved_by_grouper() -> None:

@@ -142,6 +142,19 @@ def test_map_on_opt_stores_percent() -> None:
     assert row.pricing.percent_markup == _MAP_STORED_PERCENT
 
 
+def test_make_parser_uses_explicit_policy_and_shares_statistics() -> None:
+    parser = _parser(_base_params(), markup_policy=_map_on_opt_policy())
+    group = parser.group_handler
+    position = group.create_position({'title': 'Шина', 'price_opt': _MAP_OPT, 'rest_count': 4, 'type_corrected': True})
+
+    package = group.process([position])
+
+    assert group.settings is parser.settings
+    assert package.positions == (position,)
+    assert position.pricing.price_markup == _MAP_PRICE
+    assert parser.stats.type_corrections == 1
+
+
 def test_make_map_on_opt_markup_policy() -> None:
     config = ParseConfiguration(_base_params())
     policy = make_map_on_opt_markup_policy(config)

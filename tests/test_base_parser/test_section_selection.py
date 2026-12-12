@@ -128,8 +128,9 @@ def test_selection_ignores_missing_and_nontext_titles(title: object) -> None:
 def test_selection_rejects_products_before_root_and_preserves_zero_stock() -> None:
     selection = SectionSelection(SectionSelector('1', ('акб',)))
     product = RawRow({'1': '    Товар', '2': 0}, 1)
-    assert not selection.accepts(product)
+    assert selection.accepts(product) is False
     assert not selection.accepts(RawRow({'1': 'АКБ', '2': ''}, 2))
+    assert not selection.accepts(RawRow({'2': 1}, 3))
     assert selection.accepts(product)
 
 
