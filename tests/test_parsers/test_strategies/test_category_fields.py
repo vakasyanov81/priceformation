@@ -4,6 +4,7 @@ import pytest
 
 from domain.row_item.row_item import RowItem
 from parsers.strategies.category_fields import CategoryFields
+from parsers.vendor_config.slot_configs import CategoryConfig
 
 _MAPPING = {'Грузовая шина': {'season': 'Всесезонная'}, 'Спецшина': {'season': 'Всесезонная'}}
 
@@ -58,3 +59,16 @@ def test_category_fields_empty_mapping_is_noop() -> None:
     CategoryFields({}).apply(row)
 
     assert row.tire.season is None
+
+
+@pytest.mark.parametrize(
+    ('raw_type', 'season'),
+    [(None, None), ('', None), ('XXXX', 'Зимняя')],
+)
+def test_category_fields_requires_actual_type_key(raw_type: str | None, season: str | None) -> None:
+    config = CategoryConfig.from_dict({'type_fields': {'XXXX': {'season': 'Зимняя'}}}, 'category')
+    row = RowItem({'type_production': raw_type})
+
+    CategoryFields(config.size_fields, config.type_fields).apply(row)
+
+    assert row.tire.season == season

@@ -2,6 +2,7 @@
 
 import logging
 
+import pytest
 from log_watch import LoggerWatcher, texts_at
 
 from domain.row_item.row_item import RowItem
@@ -137,6 +138,19 @@ def test_same_value_in_column_and_title_is_not_logged(watch_logger: LoggerWatche
     ParamsFromTitle(DefaultTitle()).prepare(row)
 
     assert texts_at(entries(), logging.WARNING) == []
+
+
+@pytest.mark.parametrize(
+    ('given', 'conflict'),
+    [('s', False), ('ſ', False), ('T', True)],
+)
+def test_speed_index_conflict_compares_uppercase_values(given: str, conflict: bool) -> None:
+    row = RowItem({'title': '185/65R14 Hankook Kinergy Eco 2 K435 86S', 'index_velocity': given})
+
+    ParamsFromTitle(DefaultTitle()).prepare(row)
+
+    assert (row.tire.index_velocity or '').upper() == 'S'
+    assert bool(row.vendor.title_conflict) is conflict
 
 
 def test_empty_column_is_filled_without_log(watch_logger: LoggerWatcher) -> None:
