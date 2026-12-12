@@ -52,10 +52,16 @@ def _run(service: PriceSchemaService) -> list[str]:
         return service.check()
 
 
-def test_changed_header_gives_warning(
+def test_changed_header_warns_once_for_two_matching_sections(
     tmp_path: Path, fake_config_provider: FakeConfigProvider, watch_logger: LoggerWatcher
 ) -> None:
-    """смена заголовка используемой колонки после обновления — предупреждение с поставщиком и файлом."""
+    """Две секции с одинаковой шапкой дают одно предупреждение о смене заголовка."""
+    vendor = VendorConfig.from_dict(_VENDOR, 'mim', 'mim.json')
+    group = vendor.product_groups[0]
+    assert isinstance(group, TireAndDiskConfig)
+    section = group.sections[0]
+    matching = replace(group, sections=(section, replace(section, id='duplicate')))
+    vendor = replace(vendor, product_groups=(matching,))
     price = Path(fake_config_provider.price_folder('mim')) / 'price.xlsx'
     _write_price(price, ['RN', 'Наименование'])
     service = _service(tmp_path)
@@ -63,7 +69,8 @@ def test_changed_header_gives_warning(
     _write_price(price, ['RN', 'Название'])
     entries = watch_logger(_LOGGER, logging.WARNING)
 
-    warnings = _run(service)
+    with patch('services.price_schema_service.load_vendor_configs', return_value={'mim': vendor}):
+        warnings = service.check()
 
     expected = (
         'Поставщик «Мим» (mim/price.xlsx), '
@@ -126,11 +133,12 @@ def test_guard_nested_snapshots_once(tmp_path: Path, fake_config_provider: FakeC
     """вложенные блоки копируют и проверяют один раз — по внешнему блоку."""
     service = _service(tmp_path)
     with (
-        patch.object(PriceSchemaService, 'snapshot') as snapshot,
+        patch.object(PriceSchemaService, 'snapshot', return_value=True) as snapshot,
         patch.object(PriceSchemaService, 'check') as check,
     ):
         with service.guard():
             with service.guard():
+                snapshot.assert_called_once_with()
                 check.assert_not_called()
             check.assert_not_called()
         snapshot.assert_called_once_with()

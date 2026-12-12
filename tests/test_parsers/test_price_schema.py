@@ -121,7 +121,10 @@ def test_json_scalar_has_no_record_keys(tmp_path: Path) -> None:
     """JSON без списка записей не создаёт схему колонок."""
     path = tmp_path / 'scalar.json'
     path.write_text('123', encoding='utf-8')
-    assert read_file_head(path).json_keys == frozenset()
+    head = read_file_head(path)
+    schema = build_schema(head, start_row=1, sheet_indexes=(), columns={'id': 'code'})
+    assert head == FileHead()
+    assert schema == PriceSchema({}, frozenset())
 
 
 def test_xlsx_head_stops_at_hundred_rows(tmp_path: Path) -> None:
@@ -238,6 +241,8 @@ def test_read_file_head_xlsx_and_json(tmp_path: Path) -> None:
 
     assert xlsx_head.sheets[0].name == 'Шины'
     assert xlsx_head.sheets[0].rows[0] == ('Артикул', 'Цена')
+    assert not xlsx_head.json_keys
+    assert not json_head.sheets
     assert sorted(json_head.json_keys) == ['a', 'b']
 
 
