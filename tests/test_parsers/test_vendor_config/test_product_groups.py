@@ -142,6 +142,54 @@ def test_battery_requires_file_templates() -> None:
         _grouped_config([{'id': 'batteries', 'sections': [{'id': 'demo'}]}])
 
 
+@pytest.mark.parametrize(
+    ('group', 'path'),
+    [
+        ({**_battery_group(), 'sections': [{'id': 'batteries', 'start_row': 'x'}]}, 'sections[0] → start_row'),
+        (
+            {**_battery_group(), 'sections': [{'id': 'batteries', 'sheet_indexes': ['x']}]},
+            'sections[0] → sheet_indexes',
+        ),
+        (
+            {**_tire_group(), 'sections': [{'id': 'tires', 'category': {'strategy': 'unknown'}}]},
+            'sections[0] → category → strategy',
+        ),
+    ],
+)
+def test_group_section_error_names_source_and_key(group: dict[str, object], path: str) -> None:
+    with pytest.raises(ConfigValidationError) as caught:
+        _grouped_config([group])
+
+    assert str(caught.value).startswith('demo.json → product_groups[0] → ')
+    assert path in str(caught.value)
+
+
+def test_model_season_error_names_section_and_pattern() -> None:
+    section = {'id': 'tires', 'title': {'model_seasons': {'winter': 'unknown'}}}
+    group = {**_tire_group(), 'sections': [section]}
+
+    with pytest.raises(ConfigValidationError) as caught:
+        _grouped_config([group])
+
+    assert 'demo.json → product_groups[0] → sections[0] → title → model_seasons → winter' in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ('group', 'path'),
+    [
+        ({**_battery_group(), 'start_row': 'x'}, 'product_groups[0] → start_row'),
+        ({**_tire_group(), 'behavior': {'rest': 'unknown'}}, 'product_groups[0] → behavior → rest'),
+        ({**_tire_group(), 'category': {'strategy': 'unknown'}}, 'product_groups[0] → category → strategy'),
+    ],
+)
+def test_group_error_names_source_and_key(group: dict[str, object], path: str) -> None:
+    with pytest.raises(ConfigValidationError) as caught:
+        _grouped_config([group])
+
+    assert str(caught.value).startswith('demo.json → ')
+    assert path in str(caught.value)
+
+
 def test_grouped_vendor_rejects_unknown_reader() -> None:
     with pytest.raises(ConfigValidationError, match='reader'):
         _grouped_config([_tire_group()], reader='csv')

@@ -216,6 +216,28 @@ def test_compose_defaults_to_title_brand_and_uses_manufacturer_probe(
     assert strategy.prepare(row) == '205/55R16 Ikon Tyres Bar 91V'
 
 
+@pytest.mark.parametrize(
+    ('column_first', 'expected_brand'),
+    [(False, 'Ikon Tyres'), (True, 'Unknown')],
+)
+def test_compose_column_priority_reaches_wrapped_strategy(
+    monkeypatch: pytest.MonkeyPatch, column_first: bool, expected_brand: str
+) -> None:
+    monkeypatch.setattr(
+        'parsers.strategies.title_wrap.load_aliases_map',
+        lambda _provider: {'Ikon Tyres': ('Ikon',)},
+    )
+    config = TitleConfig(strategy='normalize_title', params_from_title=True, compose=True)
+    row = RowItem({'title': '205/55R16 Ikon Bar 91V', 'manufacturer_name': 'Unknown'})
+
+    strategy = make_title_strategy(config, WHERE, config_provider=_PROVIDER, column_first=column_first)
+    title = strategy.prepare(row)
+
+    assert title is not None
+    assert expected_brand in title
+    assert row.identity.manufacturer == 'Unknown'
+
+
 def test_params_from_title_wraps_strategy() -> None:
     """params_from_title оборачивает стратегию разбором параметров; без флага — нет."""
     config = TitleConfig(strategy='default', params_from_title=True)

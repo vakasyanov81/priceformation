@@ -47,6 +47,12 @@ def test_season_synonyms(canon: str, raw: Any, expected: str) -> None:
     assert dispute_note(_rows((None, raw), (None, 'лето'))) == expected
 
 
+@pytest.mark.parametrize(('first', 'second'), [('зима', 'Зимняя'), ('лето', 'Летняя')])
+def test_season_synonyms_within_same_group_do_not_conflict(first: str, second: str) -> None:
+    """Разные записи одного сезона внутри группы не создают спорную позицию."""
+    assert dispute_note(_rows((None, first), (None, second))) == ''
+
+
 def test_spike_conflict() -> None:
     """шип «да» против «нет» — метка конфликта."""
     assert dispute_note(_rows(('да', None), ('нет', None))) == 'шип'

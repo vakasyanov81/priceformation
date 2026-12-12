@@ -1,11 +1,16 @@
 """RowPipeline: порядок шагов разбора строки на заглушках коллабораторов — без BaseParser."""
 
 from typing import NamedTuple
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from domain.row_item.row_item import RowItem
 from parsers.base_parser.row_pipeline import RowPipeline
 from parsers.base_parser.strategy_hooks import StrategyHooks
+from parsers.base_parser.title_service import TitleService
+from parsers.strategies import title_params
+from parsers.strategies.title import DefaultTitle
+
+_TIRE_TITLE = '215/75R17.5 Triangle TR685 135/133L 16PR TL'
 
 
 class _Setup(NamedTuple):
@@ -73,3 +78,22 @@ def test_run_processes_every_row() -> None:
     setup.pipeline.run(rows)
 
     assert setup.calls.row_filters.skip_by_min_rest.call_count == len(rows)
+
+
+def test_title_step_does_not_repeat_parameter_extraction() -> None:
+    for wrapper in (title_params.ParamsFromTitle, title_params.ParamsBeforeTitle):
+        strategy = wrapper(DefaultTitle())
+        hooks = StrategyHooks(title=strategy, pipeline=('title',))
+        enricher = MagicMock()
+        enricher.titles = TitleService(hooks, MagicMock())
+        pipeline = RowPipeline(hooks, MagicMock(), enricher, MagicMock())
+        row = RowItem({'title': _TIRE_TITLE})
+
+        with patch.object(title_params, '_fill_from_title', wraps=title_params._fill_from_title) as extract:
+            enricher.titles.set_prepared_title(row)
+            assert row.tire.width == '215'
+            row.set_field('model', 'Уточнённая модель')
+            pipeline.process_row(row)
+
+        extract.assert_called_once()
+        assert row.identity.model == 'Уточнённая модель'

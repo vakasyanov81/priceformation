@@ -7,7 +7,8 @@ JSON-отчёт, поэтому `to_dict()` отдаёт ровно те же к
 `_set_keys`.
 
 `_errors` живёт снаружи value objects: он накапливается при разборе строки и
-не является частью данных позиции. Ключи, которым нет описания в реестре,
+не является частью данных позиции. `source_spike` хранит признак шипов до
+форматирования для выгрузки. Ключи, которым нет описания в реестре,
 вендорские — они лежат в `extra` и доезжают до `to_dict()` как есть.
 """
 
@@ -82,6 +83,7 @@ class RowItem:
     stock: Stock
     duplicate: DuplicateInfo
     vendor: VendorMeta
+    source_spike: str | None
     extra: dict[str, Any]
     _errors: dict[str, Any]
     _set_keys: dict[str, None]
@@ -165,6 +167,7 @@ class RowItem:
         self.extra = {}
         self._errors = {}
         self._set_keys = {}
+        self.source_spike = None
         self._load_raw_row(raw_row or {})
 
     def _load_raw_row(self, raw_row: dict[str, Any]) -> None:

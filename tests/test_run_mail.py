@@ -85,6 +85,17 @@ def test_update_all_single_schema_guard() -> None:
     schema_service.guard.return_value.__enter__.assert_called_once_with()
 
 
+def test_update_api_sources_without_new_files() -> None:
+    from app.run import _update_api_sources
+
+    outcomes = [(True, True), (True, False), (False, None)]
+    with patch('app.run._try_api_update', side_effect=outcomes):
+        uploaded, failed = _update_api_sources()
+
+    assert uploaded == ['zapaska']
+    assert failed == ['run_upload_mim_data']
+
+
 def test_update_all_raises_on_failed_source() -> None:
     """сбой одного источника не отменяет остальные, но итог — ошибка домена, а не тихий успех"""
     mim = MagicMock()

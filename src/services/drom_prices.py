@@ -3,6 +3,7 @@
 import logging
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from domain.config_context import get_config_provider
@@ -53,8 +54,19 @@ def _deliver(folder: Path, account: SmtpAccount, group: str) -> DromDelivery:
 
 
 def _latest_workbook(folder: Path, group: str) -> Path | None:
-    pattern = re.compile(rf'price_drom_{group}_\d{{4}}-\d{{2}}-\d{{2}}\.xlsx')
+    pattern = re.compile(rf'price_drom_{group}_(\d{{4}}-\d{{2}}-\d{{2}})\.xlsx')
     candidates = folder.glob(f'price_drom_{group}_*.xlsx')
-    matching = (path for path in candidates if pattern.fullmatch(path.name))
-    workbooks = (path for path in matching if path.is_file())
+    dated = (path for path in candidates if _has_calendar_date(path.name, pattern))
+    workbooks = (path for path in dated if path.is_file())
     return max(workbooks, key=lambda path: path.name, default=None)
+
+
+def _has_calendar_date(name: str, pattern: re.Pattern[str]) -> bool:
+    match = pattern.fullmatch(name)
+    if match is None:
+        return False
+    try:
+        date.fromisoformat(match[1])
+    except ValueError:
+        return False
+    return True

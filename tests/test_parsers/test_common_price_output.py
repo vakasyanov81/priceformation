@@ -159,6 +159,56 @@ def test_write_all_prices_jsonl(fake_config_provider: FakeConfigProvider) -> Non
     assert Path(written[1]).read_text(encoding='utf-8') == ''
 
 
+@pytest.mark.parametrize(
+    ('template', 'expected_name'),
+    [
+        ('for_inner', 'price_2000-01-02.jsonl'),
+        ('for_drom', 'price_drom_tire_2000-01-02.jsonl'),
+        ('for_full', 'price_full_2000-01-02.jsonl'),
+    ],
+)
+def test_jsonl_template_names_use_one_date(
+    fake_config_provider: FakeConfigProvider, template: str, expected_name: str
+) -> None:
+    out = CommonPriceOut(
+        [RowItem({_TITLE: 'Шина', 'rest_count': 1})],
+        xls_writer=MagicMock(),
+        write_driver=MagicMock(),
+        config_provider=fake_config_provider,
+        doubles_settings=DoublesSettings(),
+    )
+    with patch('parsers.common_price.output.date') as clock:
+        clock.today.return_value = date(2000, 1, 2)
+        paths = out.write_all_prices(as_jsonl=True, result_template=template)
+
+    assert [Path(path).name for path in paths] == [
+        expected_name,
+        'doubles_2000-01-02.jsonl',
+        RESULT_META_FILE,
+    ]
+    assert all(Path(path).is_file() for path in paths)
+
+
+def test_default_output_is_xlsx_with_one_date(fake_config_provider: FakeConfigProvider) -> None:
+    out = CommonPriceOut(
+        [RowItem({_TITLE: 'Шина', 'rest_count': 1})],
+        xls_writer=XlsWriter,
+        write_driver=XlsxWriterAdapter,
+        config_provider=fake_config_provider,
+        doubles_settings=DoublesSettings(),
+    )
+    with patch('parsers.common_price.output.date') as clock:
+        clock.today.return_value = date(2000, 1, 2)
+        paths = out.write_all_prices()
+
+    assert [Path(path).name for path in paths] == [
+        'price_2000-01-02.xlsx',
+        'price_drom_tire_2000-01-02.xlsx',
+        'doubles_2000-01-02.xlsx',
+    ]
+    assert all(Path(path).is_file() for path in paths)
+
+
 def test_write_all_prices_jsonl_keeps_template_specific_double_rules() -> None:
     plain = _double_row('plain', 5000)
     priority = _double_row('priority', 4000)
