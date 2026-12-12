@@ -75,6 +75,44 @@ def test_json_reports_partial_failure_and_still_sends_other_group(
     assert [delivery['ok'] for delivery in report['deliveries']] == [False, True]
 
 
+def test_sends_latest_workbook_with_valid_calendar_date(result_folder: Path) -> None:
+    leap_day = 'price_drom_tire_2028-02-29.xlsx'
+    names = (_TIRE, leap_day, 'price_drom_tire_2029-02-29.xlsx', 'price_drom_tire_2029-13-40.xlsx')
+    for name in names:
+        (result_folder / name).touch()
+    (result_folder / 'price_drom_tire_2030-01-01.xlsx').mkdir()
+
+    with patch(_SMTP) as smtp:
+        assert _run_machine([_COMMAND, 'tire']) == 0
+
+    server = smtp.return_value.__enter__.return_value
+    server.send_message.assert_called_once()
+    message = server.send_message.call_args.args[0]
+    assert message['Subject'] == leap_day
+
+
+@pytest.mark.parametrize('bad_name', [None, 'price_drom_tire_2026-04-31.xlsx', 'price_drom_tire_20261201.xlsx'])
+def test_missing_dated_workbook_skips_smtp_for_group(result_folder: Path, bad_name: str | None) -> None:
+    if bad_name:
+        (result_folder / bad_name).touch()
+    (result_folder / _AKB).touch()
+
+    with patch(_SMTP) as smtp:
+        assert _run_machine([_COMMAND, 'all']) == 1
+
+    smtp.assert_called_once()
+    server = smtp.return_value.__enter__.return_value
+    message = server.send_message.call_args.args[0]
+    assert message['Subject'] == _AKB
+
+
+def test_empty_result_folder_skips_smtp(result_folder: Path) -> None:
+    with patch(_SMTP) as smtp:
+        assert _run_machine([_COMMAND, 'all']) == 1
+
+    smtp.assert_not_called()
+
+
 def test_requires_smtp_settings(
     result_folder: Path,
     monkeypatch: pytest.MonkeyPatch,
