@@ -3,12 +3,14 @@
 import json
 from email.message import EmailMessage
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
 from app.run import _run_machine, response_processing
+from domain.exceptions import CoreExceptionError
 from infrastructure.config.fake_config_provider import FakeConfigProvider
+from services.drom_prices import send_drom_prices
 
 _TIRE = 'price_drom_tire_2026-12-01.xlsx'
 _AKB = 'price_drom_akb_2026-12-01.xlsx'
@@ -24,6 +26,7 @@ _SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
 @pytest.fixture
 def result_folder(fake_config_provider: FakeConfigProvider, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Результаты и настройки SMTP в изолированном окружении."""
+    monkeypatch.setattr('infrastructure.mail.smtp.load_dotenv', Mock(return_value=False))
     monkeypatch.setenv('MAIL_SMTP_HOST', _SMTP_HOST)
     monkeypatch.setenv('MAIL_LOGIN', _MAIL_LOGIN)
     monkeypatch.setenv('MAIL_PASSWORD', _SMTP_FIXTURE)
@@ -125,6 +128,76 @@ def test_requires_smtp_settings(
     smtp.assert_not_called()
     report = json.loads(capsys.readouterr().out)
     assert 'MAIL_PASSWORD' in report['error']['message']
+
+
+@pytest.mark.parametrize(
+    ('key', 'env_value'),
+    [
+        ('MAIL_SMTP_HOST', None),
+        ('MAIL_LOGIN', None),
+        ('MAIL_PASSWORD', None),
+        ('MAIL_SMTP_HOST', '   '),
+        ('MAIL_LOGIN', '   '),
+    ],
+)
+def test_missing_smtp_setting_raises_domain_error(
+    result_folder: Path, monkeypatch: pytest.MonkeyPatch, key: str, env_value: str | None
+) -> None:
+    (result_folder / _TIRE).touch()
+    if env_value is None:
+        monkeypatch.delenv(key)
+    else:
+        monkeypatch.setenv(key, env_value)
+
+    with patch(_SMTP) as smtp, pytest.raises(CoreExceptionError, match=key):
+        send_drom_prices('tire')
+
+    smtp.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ('group', 'key', 'workbook'),
+    [('tire', 'DROM_TIRE_RECIPIENT', _TIRE), ('akb', 'DROM_AKB_RECIPIENT', _AKB)],
+)
+@pytest.mark.parametrize('address', [None, '   '])
+def test_missing_drom_address_prevents_sending(
+    result_folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    group: str,
+    key: str,
+    workbook: str,
+    address: str | None,
+) -> None:
+    (result_folder / workbook).touch()
+    if address is None:
+        monkeypatch.delenv(key)
+    else:
+        monkeypatch.setenv(key, address)
+
+    with patch(_SMTP) as smtp:
+        deliveries = send_drom_prices(group)
+
+    smtp.assert_not_called()
+    assert len(deliveries) == 1
+    delivery = deliveries[0]
+    assert delivery.ok is False
+    assert key in delivery.message
+
+
+def test_smtp_trims_host_and_mail_addresses(result_folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (result_folder / _AKB).touch()
+    monkeypatch.setenv('MAIL_SMTP_HOST', f' {_SMTP_HOST} ')
+    monkeypatch.setenv('MAIL_LOGIN', f' {_MAIL_LOGIN} ')
+    monkeypatch.setenv('DROM_AKB_RECIPIENT', f' {_AKB_RECIPIENT} ')
+
+    with patch(_SMTP) as smtp:
+        assert _run_machine([_COMMAND, 'akb']) == 0
+
+    assert smtp.call_args.args[0] == _SMTP_HOST
+    server = smtp.return_value.__enter__.return_value
+    server.login.assert_called_once_with(_MAIL_LOGIN, _SMTP_FIXTURE)
+    message = server.send_message.call_args.args[0]
+    assert message['To'] == _AKB_RECIPIENT
 
 
 def test_human_cli_returns_error_on_smtp_failure(result_folder: Path) -> None:
