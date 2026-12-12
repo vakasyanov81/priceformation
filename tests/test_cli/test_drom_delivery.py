@@ -3,7 +3,7 @@
 import json
 from email.message import EmailMessage
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import pytest
 
@@ -21,6 +21,9 @@ _SMTP_HOST = 'smtp.example.org'
 _MAIL_LOGIN = 'bot@example.org'
 _SMTP_FIXTURE = 'fixture'
 _SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
+_XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+_SMTP_SSL_PORT = 465
+_SMTP_TIMEOUT = 30
 
 
 @pytest.fixture
@@ -43,25 +46,30 @@ def test_json_sends_latest_workbooks_to_separate_recipients(
 ) -> None:
     for name in (_TIRE, _AKB, 'price_drom_tire_2026-11-30.xlsx', 'price_drom_tire_archive.xlsx'):
         (result_folder / name).write_bytes(name.encode())
-    with patch(_SMTP) as smtp:
+    with patch(_SMTP) as smtp, patch('infrastructure.mail.smtp.ssl.create_default_context') as create_context:
         server = smtp.return_value.__enter__.return_value
         assert _run_machine([_COMMAND, 'all', '--json']) == 0
-    assert smtp.call_args.args[0] == _SMTP_HOST
-    server.login.assert_called_with(_MAIL_LOGIN, _SMTP_FIXTURE)
+    assert create_context.call_args_list == [call(), call()]
+    connection = call(_SMTP_HOST, _SMTP_SSL_PORT, timeout=_SMTP_TIMEOUT, context=create_context.return_value)
+    assert smtp.call_args_list == [connection, connection]
+    login = call(_MAIL_LOGIN, _SMTP_FIXTURE)
+    assert server.login.call_args_list == [login, login]
     messages = [call.args[0] for call in server.send_message.call_args_list]
+    assert [message['From'] for message in messages] == [_MAIL_LOGIN, _MAIL_LOGIN]
     assert [message['To'] for message in messages] == [_TIRE_RECIPIENT, _AKB_RECIPIENT]
+    assert [message['Subject'] for message in messages] == [_TIRE, _AKB]
     assert [_attachment(message) for message in messages] == [
-        (_TIRE, _TIRE.encode()),
-        (_AKB, _AKB.encode()),
+        (_TIRE, _XLSX_MIME, _TIRE.encode()),
+        (_AKB, _XLSX_MIME, _AKB.encode()),
     ]
     report = json.loads(capsys.readouterr().out)
     assert report['ok'] is True
     assert [delivery['group'] for delivery in report['deliveries']] == ['tire', 'akb']
 
 
-def _attachment(message: EmailMessage) -> tuple[str | None, object]:
+def _attachment(message: EmailMessage) -> tuple[str | None, str, object]:
     attachment = next(message.iter_attachments())
-    return attachment.get_filename(), attachment.get_payload(decode=True)
+    return attachment.get_filename(), attachment.get_content_type(), attachment.get_payload(decode=True)
 
 
 def test_json_reports_partial_failure_and_still_sends_other_group(
