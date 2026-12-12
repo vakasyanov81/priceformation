@@ -194,7 +194,7 @@
       },
       "behavior": {
         "warehouse_cities": [
-          "ЦС Новосибирск"
+          "Новосибирск"
         ],
         "order_from_warehouse_name": true,
         "api_types": [
