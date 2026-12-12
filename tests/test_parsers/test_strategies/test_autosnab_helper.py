@@ -116,6 +116,24 @@ def test_fill_from_title_keeps_existing_model() -> None:
     assert row.identity.model == 'Old'
 
 
+def test_fill_from_title_strips_both_names_after_fractional_size() -> None:
+    row = RowItem(
+        {
+            'title': '31x10,5R15,5 Nokian Nordman Hakka 16PR',
+            'manufacturer_name': 'Nokian',
+            'brand': 'Nordman',
+        },
+    )
+
+    fill_from_title(row)
+
+    assert row.tire.ext_diameter == 31
+    assert row.tire.width == '10.5'
+    assert row.tire.diameter == '15.5'
+    assert row.identity.model == 'Hakka'
+    assert row.parse_errors == {}
+
+
 def test_fill_from_title_model_drops_parentheses() -> None:
     """Скобочные пометки в остатке не попадают в модель."""
     row = RowItem({'title': '205/55R16 Model (RFT)'})
@@ -170,9 +188,10 @@ def test_fill_from_title_lstrip_placeholder_is_literal() -> None:
     assert row.identity.model == 'XXXX Model'
 
 
-def test_fill_from_title_no_match_untouched() -> None:
+@pytest.mark.parametrize('title', ['не размер', '', None])
+def test_fill_from_title_no_match_untouched(title: str | None) -> None:
     """Без размера в начале title поля не трогаются."""
-    row = RowItem({'title': 'не размер'})
+    row = RowItem({'title': title})
 
     fill_from_title(row)
 
