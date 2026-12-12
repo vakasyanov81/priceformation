@@ -129,6 +129,37 @@ def test_tire_compose_four_tochki_delegates() -> None:
     assert strategy.prepare(row) == '205R18'
 
 
+@pytest.mark.parametrize(
+    ('tire_type', 'axis', 'marks', 'expected_suffix'),
+    [
+        ('loader', 'КаРьЕрная', 'm&s', ' M+S Карьерная'),
+        ('грузовая', 'РуЛ.ось', '3pMsF', ' 3PMSF Рулевая'),
+        ('легковая', 'ведущая', None, ''),
+        ('loader', None, None, ''),
+        ('грузовая', None, None, ''),
+    ],
+)
+def test_tire_compose_four_tochki_season_markers_and_axis(
+    tire_type: str,
+    axis: str | None,
+    marks: str | None,
+    expected_suffix: str,
+) -> None:
+    row = RowItem(
+        {
+            'width': '11',
+            'diameter': '16',
+            'manufacturer_name': 'Armour',
+            'model': 'TI300',
+            'tire_type': tire_type,
+            'axis': axis,
+            'inscription_on_the_side': marks,
+        },
+    )
+
+    assert TireCompose('four_tochki').prepare(row) == f'11R16 Armour TI300{expected_suffix}'
+
+
 def test_disk_compose_builds_disk_title() -> None:
     strategy = DiskComposeTochki()
     row = RowItem(
