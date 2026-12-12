@@ -72,6 +72,7 @@ def test_normalize_size_chunks(raw: str, expected: str) -> None:
         ('Шина 155/65R13 Armstrong 73T', False, 'Алтайшина 155/65R13 Armstrong 73T'),
         ('Шина Nortec', True, 'Nortec'),
         ('Шина', False, 'Алтайшина'),
+        ('шип', False, 'шип'),
         ('155/65R13 Armstrong', False, '155/65R13 Armstrong'),
     ],
 )
@@ -216,6 +217,15 @@ def test_manufacturer_from_category_skips_when_present() -> None:
     strategy.prepare(row)
 
     assert row.identity.title == 'Triangle Sportex'
+
+
+@pytest.mark.parametrize('title', ['', 'Triangle'])
+def test_manufacturer_from_category_can_return_brand_alone(title: str) -> None:
+    strategy = ManufacturerFromCategory(lambda: 'Triangle')
+    row = RowItem({'title': title, 'price_opt': 1000})
+
+    assert strategy.prepare(row) == 'Triangle'
+    assert row.identity.brand == 'Triangle'
 
 
 def test_manufacturer_from_category_without_price_keeps_title() -> None:

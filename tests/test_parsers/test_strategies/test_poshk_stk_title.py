@@ -248,3 +248,11 @@ def test_composes_tube_and_rim_tape(raw: str, expected: str) -> None:
     strategy = PoshkStkTireCompose('', None, None, _plant_probe)
 
     assert strategy.prepare(RowItem({'title': raw})) == expected
+
+
+def test_tire_with_tube_and_rim_tape_in_description_keeps_tire_title() -> None:
+    strategy = PoshkStkTireCompose('', None)
+    row = RowItem({'title': '185/65R15 Brand Model TT с камерой об/лента'})
+
+    assert strategy.prepare(row) == '185/65R15 Brand Model TT'
+    assert row.vendor.title_not_composed is None
