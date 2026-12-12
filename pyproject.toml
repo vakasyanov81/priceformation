@@ -9,7 +9,7 @@ dependencies = [
     "termcolor==3.3.0",
     "colorama==0.4.6",
     "python_calamine==0.10.0",
-    "xlsxwriter==3.3.4",
+    "xlsxwriter==3.3.5",
 ]
 
 # CLI-точка: `uv run priceformation ...` и короткий алиас `uv run pf ...`.
