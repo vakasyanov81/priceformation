@@ -656,9 +656,10 @@ def test_diagonal_inch_size_keeps_trailing_zero() -> None:
     assert parts.size.label == '31x10.50-15'
 
 
-def test_size_inside_title_followed_by_bracket_is_not_a_tire() -> None:
+@pytest.mark.parametrize('size', ['185/65R15', '185/65R15c'])
+def test_size_inside_title_followed_by_bracket_is_not_a_tire(size: str) -> None:
     """После размера в середине названия сразу скобка — это не шина."""
-    assert parse_tire_title('Brand 185/65R15 (foo) Model') is None
+    assert parse_tire_title(f'Brand {size}   (foo) Model') is None
 
 
 @pytest.mark.parametrize(
@@ -726,6 +727,27 @@ def test_unbalanced_paren_group_is_not_usage() -> None:
     parts = _parsed('9.00-20 Rockbuster H966 (U-2) y)')
 
     assert (parts.model, parts.usage) == ('H966 (U-2) y)', ())
+
+
+@pytest.mark.parametrize(
+    ('tail', 'model', 'usage'),
+    [
+        ('(X) (ромбик бескамерная)', 'H966 (X)', ('(ромбик', 'бескамерная)')),
+        ('(ромбик (ритм))', 'H966 (ромбик (ритм))', ()),
+        ('(ромбик бескамерная', 'H966 (ромбик бескамерная', ()),
+    ],
+)
+def test_inner_size_preserves_model_and_normalizes_service_tokens(
+    tail: str, model: str, usage: tuple[str, ...]
+) -> None:
+    parts = _parsed(f'Rockbuster 185/65R15   H966 16 pR tL/tT {tail}')
+    row = RowItem({})
+    fill_tire_fields(row, parts)
+
+    assert (parts.model, parts.usage) == (model, usage)
+    assert (parts.layering, parts.intimacy) == ('16PR', 'TL/TT')
+    assert (row.identity.model, row.tire.intimacy) == (model, 'TL/TT')
+    assert parts.compose() == f'185/65R15 Rockbuster {model} 16PR TL/TT'
 
 
 @pytest.mark.parametrize(
