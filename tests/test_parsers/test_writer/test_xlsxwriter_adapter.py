@@ -207,6 +207,27 @@ def test_short_values_set_column_width(tmp_path: Path, cell_value: str | int | N
         book.close()
 
 
+def test_column_width_grows_from_empty_cell_without_affecting_neighbor(tmp_path: Path) -> None:
+    driver = XlsxWriterAdapter()
+    driver.init_workbook(str(tmp_path), _FILE_NAME)
+    driver.add_sheet('Шины')
+    driver.write(0, 0, None)
+    driver.write(0, 1, 'X')
+    driver.write(1, 0, 'Позиция')
+    driver.write(2, 0, 'Y')
+    driver.save()
+
+    book = openpyxl.load_workbook(tmp_path / _FILE_NAME)
+    try:
+        sheet = book['Шины']
+        assert sheet['A1'].value is None
+        assert sheet['A2'].value == 'Позиция'
+        expected_widths = {'A': 11, 'B': 5}
+        assert {name: dim.width for name, dim in sheet.column_dimensions.items()} == expected_widths
+    finally:
+        book.close()
+
+
 @pytest.mark.parametrize('following', [None, 'y', ''])
 def test_format_change_preserves_width(tmp_path: Path, following: str | None) -> None:
     """Смена формата сохраняет ширину даже без следующей строки или при короткой строке."""

@@ -1,5 +1,7 @@
 """tests for IXlsDriver abstract interface"""
 
+from inspect import signature
+
 import pytest
 
 from parsers.writer.ixlsx_driver import IXlsDriver
@@ -13,6 +15,10 @@ def test_add_sheet_raises() -> None:
 def test_write_head_raises() -> None:
     with pytest.raises(NotImplementedError):
         IXlsDriver().write_head([])
+
+
+def test_write_head_declares_first_row_by_default() -> None:
+    assert signature(IXlsDriver.write_head).parameters['row'].default == 0
 
 
 def test_set_column_format_raises() -> None:
