@@ -7,6 +7,7 @@ from parsers.common_price.group_key import MODEL_KEY_INDEX
 from parsers.common_price.model import clear_model, model_tokens
 from parsers.common_price.model_keys import keys_with_merged_models
 from parsers.common_price.model_merge import ModelEntry, merge_models
+from parsers.common_price.model_word_join import can_join
 
 _ICE_ZERO_FR = 'ice zero fr'
 _ICE_ZERO_FR_3 = 'ice zero fr 3'
@@ -176,3 +177,11 @@ def test_joined_words_require_consistent_pairs(short: str, long: str, target: st
     expected = {'short': target, 'long': 'long'}
     assert merge_models(entries) == expected
     assert merge_models(reversed(entries)) == expected
+
+
+def test_join_skips_unrelated_word_before_match() -> None:
+    assert can_join(frozenset(('ice', 'max')), ('other', 'icemax'))
+
+
+def test_join_cannot_reuse_word_in_two_pairs() -> None:
+    assert not can_join(frozenset(('ice', 'max', 'grip')), ('icemax', 'icegrip'))
