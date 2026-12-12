@@ -72,6 +72,7 @@ def test_group_sources_have_independent_settings(mode: OutputMode, expected_coun
     sheets = [sheet for book in books for sheet in book.sheets]
     assert len(books) == expected_count
     assert all(book.mode is mode for book in books)
+    assert [sheet.settings.sheet_name for sheet in sheets] == ['Шины', 'Другая модель']
     assert sheets[0].rows[0]['title'] == 'Шина'
     assert sheets[1].rows == ({'label': 'Другая модель'},)
     assert sheets[1].settings.columns == other.columns
