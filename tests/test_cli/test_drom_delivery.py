@@ -1,11 +1,13 @@
 """От меню и CLI до SMTP без обращения к сети."""
 
 import json
+import logging
 from email.message import EmailMessage
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 import pytest
+from log_watch import LoggerWatcher
 
 from app.run import _run_machine, response_processing
 from domain.exceptions import CoreExceptionError
@@ -269,6 +271,36 @@ def test_human_cli_returns_error_on_smtp_failure(result_folder: Path) -> None:
     (result_folder / _TIRE).touch()
     with patch(_SMTP, side_effect=OSError('SMTP недоступен')):
         assert _run_machine([_COMMAND, 'tire']) == 1
+
+
+@pytest.mark.parametrize(
+    ('has_tire_workbook', 'exit_code', 'tire_level', 'tire_message'),
+    [
+        (True, 0, logging.INFO, _TIRE),
+        (False, 1, logging.ERROR, 'файл не найден'),
+    ],
+)
+def test_human_cli_logs_success_and_failure(
+    result_folder: Path,
+    watch_logger: LoggerWatcher,
+    has_tire_workbook: bool,
+    exit_code: int,
+    tire_level: int,
+    tire_message: str,
+) -> None:
+    (result_folder / _AKB).touch()
+    if has_tire_workbook:
+        (result_folder / _TIRE).touch()
+    records = watch_logger('app.run_drom')
+
+    with patch(_SMTP):
+        assert _run_machine([_COMMAND, 'all']) == exit_code
+
+    (tires_level, tires_text), (akb_level, akb_text) = records()
+    assert tires_level == tire_level
+    assert tire_message in tires_text
+    assert akb_level == logging.INFO
+    assert _AKB in akb_text
 
 
 @pytest.mark.parametrize(
