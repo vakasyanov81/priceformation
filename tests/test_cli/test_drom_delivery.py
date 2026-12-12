@@ -24,6 +24,7 @@ _SMTP = 'infrastructure.mail.smtp.smtplib.SMTP_SSL'
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 _SMTP_SSL_PORT = 465
 _SMTP_TIMEOUT = 30
+_ELAPSED_SECONDS = 1.23
 
 
 @pytest.fixture
@@ -40,6 +41,15 @@ def result_folder(fake_config_provider: FakeConfigProvider, monkeypatch: pytest.
     return folder
 
 
+@pytest.fixture
+def drom_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = Mock()
+    clock.monotonic.side_effect = [100.0, 101.234]
+    monkeypatch.setattr('app.run_drom.time', clock)
+    monkeypatch.setattr('app.parse_report.time', clock)
+
+
+@pytest.mark.usefixtures('drom_clock')
 def test_json_sends_latest_workbooks_to_separate_recipients(
     result_folder: Path,
     capsys: pytest.CaptureFixture[str],
@@ -63,7 +73,10 @@ def test_json_sends_latest_workbooks_to_separate_recipients(
         (_AKB, _XLSX_MIME, _AKB.encode()),
     ]
     report = json.loads(capsys.readouterr().out)
+    assert set(report) == {'action', 'ok', 'deliveries', 'elapsed_seconds'}
+    assert report['action'] == _COMMAND
     assert report['ok'] is True
+    assert report['elapsed_seconds'] == _ELAPSED_SECONDS
     assert [delivery['group'] for delivery in report['deliveries']] == ['tire', 'akb']
 
 
@@ -158,6 +171,7 @@ def test_service_reports_each_delivery(
     assert last_message['To'] == _AKB_RECIPIENT
 
 
+@pytest.mark.usefixtures('drom_clock')
 def test_requires_smtp_settings(
     result_folder: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -169,7 +183,16 @@ def test_requires_smtp_settings(
         assert _run_machine([_COMMAND, 'tire', '--json']) == 1
     smtp.assert_not_called()
     report = json.loads(capsys.readouterr().out)
-    assert 'MAIL_PASSWORD' in report['error']['message']
+    assert report == {
+        'ok': False,
+        'action': _COMMAND,
+        'elapsed_seconds': _ELAPSED_SECONDS,
+        'error': {
+            'kind': 'CoreExceptionError',
+            'message': 'Укажите MAIL_SMTP_HOST, MAIL_LOGIN и MAIL_PASSWORD в .env.',
+        },
+    }
+    assert report['ok'] is False
 
 
 @pytest.mark.parametrize(
