@@ -74,6 +74,18 @@ def test_ask_by_line_retries_then_answers(caplog: pytest.LogCaptureFixture) -> N
     assert all(_RETRY_MSG in message for message in retries)
 
 
+def test_ask_by_line_accepts_quit_without_retry() -> None:
+    """Конечная последовательность: после q цикл выходит, не читая ввод и не повторяя запрос."""
+    unexpected_retry = AssertionError('диалог повторил запрос после допустимого ответа')
+    with (
+        patch(_INPUT, side_effect=_dialog_input('q')) as mock_input,
+        patch(f'{_DIALOG_LOGGER}.logger.info', side_effect=unexpected_retry),
+    ):
+        assert line_fallback.ask_by_line() is AnswerResult.EXIT
+
+    mock_input.assert_called_once()
+
+
 def test_ask_by_line_menu_lists_every_answer() -> None:
     """В подсказке перечислены все действия из ANSWER_MAP."""
     seen: list[str] = []
