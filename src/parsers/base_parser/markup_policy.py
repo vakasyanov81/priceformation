@@ -33,21 +33,22 @@ class MarkupPolicy:
         return default_percent
 
     def apply(self, price_opt: float, price_recommended: float | None, type_production: str | None = None) -> float:
-        """Отпускная цена до округления (шаги 1–4 базового алгоритма)."""
+        """Отпускная цена до округления. Без закупа используем только РРЦ."""
         price = price_recommended or 0
-        opt = price_opt or 0
+        if not price_opt:
+            return price
 
         if self._rules.should_replace_with_map(
             price_recommended,
-            self._is_small_recommended_percent(opt, price_recommended),
+            self._is_small_recommended_percent(price_opt, price_recommended),
         ):
-            price = get_markup(opt, self.markup_percent_for_opt(opt))
+            price = get_markup(price_opt, self.markup_percent_for_opt(price_opt))
 
-        if self._is_big_recommended_percent(opt, price_recommended) and not price_recommended:
-            price = get_markup(opt, self._rules.max_recommended_percent_markup)
+        if self._is_big_recommended_percent(price_opt, price_recommended) and not price_recommended:
+            price = get_markup(price_opt, self._rules.max_recommended_percent_markup)
 
-        if self._is_small_absolute_markup(price, opt):
-            price = self._price_with_absolute_rule(opt)
+        if self._is_small_absolute_markup(price, price_opt):
+            price = self._price_with_absolute_rule(price_opt)
 
         return price
 

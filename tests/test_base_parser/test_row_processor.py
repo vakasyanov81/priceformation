@@ -1,12 +1,16 @@
 """Тесты пошаговой обработки строки: наценка и минимальный остаток."""
 
+import pytest
+
 from domain.row_item.row_item import RowItem
 from parsers.base_parser.markup_policy import (
     IdentityMarkupPolicy,
     MapOnOptMarkupPolicy,
     MarkupPolicy,
 )
+from parsers.base_parser.parse_statistic import ParserStats
 from parsers.base_parser.row_processor import RowProcessor, apply_min_rest
+from parsers.base_parser.tire_and_disk_handler import finish_processing
 from parsers.data_provider import AbsoluteMarkUpRules, MarkUpRule, MarkupRulesConfig
 
 _OPT = 1000
@@ -54,6 +58,23 @@ def test_add_price_markup_keeps_recommended_price() -> None:
     row = RowItem({'price_opt': _OPT, 'price_recommended': _RRC})
     RowProcessor(markup_policy=policy).add_price_markup(row)
     assert row.pricing.price_markup == _RRC
+
+
+@pytest.mark.parametrize('purchase_fields', [{}, {'price_opt': 0}])
+@pytest.mark.parametrize('rrc', [None, _RRC])
+def test_add_price_markup_continues_after_row_without_purchase_price(
+    purchase_fields: dict[str, int], rrc: int | None
+) -> None:
+    processor = RowProcessor(MarkupPolicy(_rules(min_recommended=_MIN_RECOMMENDED), (_RULE,)))
+    without_purchase = RowItem({**purchase_fields, 'price_recommended': rrc})
+    priced = RowItem({'price_opt': _OPT, 'rest_count': _REST_AT_MIN})
+    rows = [without_purchase, priced]
+
+    for row in rows:
+        processor.add_price_markup(row)
+
+    assert finish_processing(rows, ParserStats()) == [priced]
+    assert priced.pricing.percent_markup == _PERCENT * 100
 
 
 def test_add_price_markup_rounds_up_to_ten() -> None:

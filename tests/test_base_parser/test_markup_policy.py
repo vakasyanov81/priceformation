@@ -209,6 +209,13 @@ def test_apply_keeps_rrc() -> None:
     assert policy.apply(_OPT, _RRC_OK) == _RRC_OK
 
 
+@pytest.mark.parametrize(('rrc', 'expected'), [(_RECOMMENDED, _RECOMMENDED), (None, _ZERO)])
+def test_apply_without_purchase_price_uses_rrc_only(rrc: float | None, expected: float) -> None:
+    policy = _apply_policy(max_recommended=_APPLY_MAX_ON, min_absolute=_MIN_ABSOLUTE)
+
+    assert policy.apply(_ZERO, rrc) == expected
+
+
 def test_apply_rrc_hits_floor() -> None:
     policy = _apply_policy(min_absolute=_MIN_ABSOLUTE)
     assert policy.apply(_OPT, _RRC_LOW_MARGIN) == _OPT * _APPLY_ABSOLUTE_PERCENT
