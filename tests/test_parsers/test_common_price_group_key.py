@@ -186,6 +186,16 @@ def test_group_key_tt_differs_from_tl() -> None:
     assert group_key(_row(title='tyre TT extra')) != group_key(_row(title='tyre TL extra'))
 
 
+def test_group_key_camera_field_and_title_match_without_diameter() -> None:
+    from_field = _row(camera_type='tt', diameter=None)
+    from_title = _row(title='tyre TT extra', diameter='')
+    tubeless = _row(camera_type='TL', title='tyre TL extra', diameter=None)
+
+    assert group_key(from_field) == group_key(from_title)
+    assert group_key(from_field) != group_key(tubeless)
+    assert group_key(tubeless) == group_key(_row(diameter=None))
+
+
 def test_group_key_ttf_differs_from_tt() -> None:
     assert group_key(_row(intimacy='TTF')) != group_key(_row(intimacy='TT'))
 
