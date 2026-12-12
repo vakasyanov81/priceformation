@@ -354,16 +354,29 @@ def test_connect_login_error_logs_out(monkeypatch: pytest.MonkeyPatch) -> None:
     fake.logout.assert_called_once()
 
 
-def test_connect_folder_error(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ('response', 'reason'),
+    [
+        ([b'[NONEXISTENT] Mailbox does not exist'], '[NONEXISTENT] Mailbox does not exist'),
+        ([b'Access denied', None, b'Try\t another\xff mailbox\r\n'], 'Access denied Try another� mailbox'),
+        ([], 'сервер не указал причину'),
+    ],
+)
+def test_connect_folder_error(
+    monkeypatch: pytest.MonkeyPatch,
+    response: list[bytes | None],
+    reason: str,
+) -> None:
     """Ошибка открытия папки сохраняет ответ сервера и закрывает соединение."""
     fake = MagicMock()
     fake.login.return_value = ('OK', [b''])
-    fake.select.return_value = ('NO', [b'[NONEXISTENT] Mailbox does not exist'])
-    monkeypatch.setattr(imaplib, 'IMAP4_SSL', MagicMock(return_value=fake))
+    fake.select.return_value = ('NO', response)
+    monkeypatch.setattr(imap_adapter, 'open_client', MagicMock(return_value=fake))
 
-    with pytest.raises(MailConnectionError, match=r'INBOX.*NO.*\[NONEXISTENT\] Mailbox does not exist'):
+    with pytest.raises(MailConnectionError) as error:
         connect(_ACCOUNT.host, _ACCOUNT.port, _ACCOUNT.folder, _CREDENTIALS)
 
+    assert str(error.value) == f"Не удалось открыть папку 'INBOX' (IMAP NO): {reason}"
     fake.logout.assert_called_once()
 
 
