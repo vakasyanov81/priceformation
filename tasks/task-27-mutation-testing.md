@@ -145,7 +145,8 @@
 
 ## Приёмка
 
-- [ ] Для К1–К4 записаны решения и воспроизводимые проверки. Исправления закрывают причину в соответствующем слое. Формат вывода и изменение цен согласованы.
+- [x] Для К1–К4 записаны решения и воспроизводимые проверки. Исправления закрывают причину в соответствующем слое. Формат вывода и изменение цен согласованы.
+  Сверены решения, тесты и слои: К1 — `source_spike` в `domain/row_item` и `RowEnricher`, проверка `test_grouping_keeps_explicit_spike_conflict_after_enrichment`; К2 — ранний выход `MarkupPolicy.apply` без закупа, `test_apply_without_purchase_price_uses_rrc_only` и `test_add_price_markup_continues_after_row_without_purchase_price`; К3 — сохранение РРЦ без проверки максимума, четыре теста политики и уточнённый README; К4 — календарная дата в `services/drom_prices._latest_workbook`, `test_sends_latest_workbook_with_valid_calendar_date`, `test_missing_dated_workbook_skips_smtp_for_group`, `test_empty_result_folder_skips_smtp`. Формат выгрузки и цены согласованы с записями и README. `just ci-compact` прошёл.
 - [ ] Для каждой группы указать добавленный тест и пойманные мутации либо основание эквивалентности на допустимых входах. Не проверять произвольное написание внутренних строк. Не расширять исключения mutmut ради процента.
 - [ ] После правок выполнить `just ci-compact`, затем `just mutate` и обновить отчёт командой `uv run python -m pipelines.mutmut_stats`. Сохранить исходную сводку до перезапуска. Сравнить по функциям и diff, отдельно показать остаток выживших и тайм-аутов.
 
