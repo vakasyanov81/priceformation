@@ -124,6 +124,40 @@ def test_empty_result_folder_skips_smtp(result_folder: Path) -> None:
     smtp.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ('failure', 'expected_message'),
+    [
+        (None, f'письмо с {_TIRE} принято SMTP-сервером.'),
+        ('file', 'файл не найден. Сначала сформируйте прайс для Дрома.'),
+        ('address', 'Укажите DROM_TIRE_RECIPIENT в .env.'),
+        ('smtp', 'ошибка отправки. Подробности в журнале.'),
+    ],
+)
+def test_service_reports_each_delivery(
+    result_folder: Path, monkeypatch: pytest.MonkeyPatch, failure: str | None, expected_message: str
+) -> None:
+    (result_folder / _AKB).touch()
+    if failure != 'file':
+        (result_folder / _TIRE).touch()
+    if failure == 'address':
+        monkeypatch.delenv('DROM_TIRE_RECIPIENT')
+
+    with patch(_SMTP) as smtp:
+        server = smtp.return_value.__enter__.return_value
+        if failure == 'smtp':
+            server.send_message.side_effect = [OSError('SMTP недоступен'), None]
+        deliveries = send_drom_prices('all')
+
+    tire, akb = deliveries
+    assert (tire.group, akb.group) == ('tire', 'akb')
+    assert tire.ok is (failure is None)
+    assert tire.message == f'Автошины: {expected_message}'
+    assert akb.ok is True
+    assert akb.message == f'Аккумуляторы: письмо с {_AKB} принято SMTP-сервером.'
+    last_message = server.send_message.call_args.args[0]
+    assert last_message['To'] == _AKB_RECIPIENT
+
+
 def test_requires_smtp_settings(
     result_folder: Path,
     monkeypatch: pytest.MonkeyPatch,
