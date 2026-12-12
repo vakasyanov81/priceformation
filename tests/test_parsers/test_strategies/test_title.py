@@ -131,6 +131,19 @@ def test_tire_compose_four_tochki_delegates() -> None:
 
 
 @pytest.mark.parametrize(
+    ('raw_size', 'diameter', 'size'),
+    [('245/45r17', '17', '245/45R17'), ('P245/45zr17', 'ZR17', '245/45ZR17')],
+)
+def test_tire_compose_four_tochki_accepts_lowercase_radial_size(raw_size: str, diameter: str, size: str) -> None:
+    row = RowItem({'title': f'{raw_size} Brand Model 99W', 'manufacturer_name': 'Brand'})
+
+    assert TireCompose('four_tochki').prepare(row) == f'{size} Brand Model 99W'
+    assert row.tire.width == '245'
+    assert row.tire.height_percent == '45'
+    assert row.tire.diameter == diameter
+
+
+@pytest.mark.parametrize(
     ('tire_type', 'axis', 'marks', 'expected_suffix'),
     [
         ('loader', 'КаРьЕрная', 'm&s', ' M+S Карьерная'),
