@@ -185,7 +185,12 @@ def test_drom_battery_defaults_format_and_empty_stock_filter(tmp_path: Path) -> 
     """Дром получает доступные АКБ с фиксированными наличием, состоянием и текстовой ценой."""
     available = BatteryItem.from_fields({'title': 'Доступен', 'rest_count': 1, 'price_markup': '5000'})
     without_stock = BatteryItem.from_fields({'title': 'Нет остатка', 'rest_count': None})
-    source = BatteryOutputSource(BatteryResult((available, without_stock)))
+    blank_stock = BatteryItem.from_fields({'title': 'Пустой остаток', 'rest_count': ''})
+    zero_stock = BatteryItem.from_fields({'title': 'Нулевой остаток', 'rest_count': 0})
+    assert blank_stock.offer.rest_count is None
+    assert without_stock.offer.rest_count is None
+    assert zero_stock.offer.rest_count == 0
+    source = BatteryOutputSource(BatteryResult((available, without_stock, blank_stock, zero_stock)))
     template = group_template_output(ForDrom)
     paths = group_writer(tmp_path).write(
         [replace(template, groups=(template.groups[1],))],
@@ -194,9 +199,11 @@ def test_drom_battery_defaults_format_and_empty_stock_filter(tmp_path: Path) -> 
     )
     workbook = load_workbook(paths[0])
     sheet = workbook['Аккумуляторы']
-    header, cells = list(sheet.values)
+    header, cells, zero_cells = list(sheet.values)
     row = dict(zip(header, cells, strict=True))
-    assert row['Номенклатура'] == 'Доступен'
+    zero_row = dict(zip(header, zero_cells, strict=True))
+    assert (row['Номенклатура'], row['Остаток']) == ('Доступен', 1)
+    assert (zero_row['Номенклатура'], zero_row['Остаток']) == ('Нулевой остаток', None)
     assert row['Цена'] == '5000'
     assert sheet['D2'].number_format == '@'
     assert row['Наличие'] == 'В наличии'
