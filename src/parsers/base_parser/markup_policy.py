@@ -44,8 +44,9 @@ class MarkupPolicy:
         ):
             price = get_markup(price_opt, self.markup_percent_for_opt(price_opt))
 
-        if self._is_big_recommended_percent(price_opt, price_recommended) and not price_recommended:
-            price = get_markup(price_opt, self._rules.max_recommended_percent_markup)
+        max_recommended = self._rules.max_recommended_percent_markup
+        if not price_recommended and max_recommended < 0:
+            price = get_markup(price_opt, max_recommended)
 
         if self._is_small_absolute_markup(price, price_opt):
             price = self._price_with_absolute_rule(price_opt)
@@ -55,12 +56,6 @@ class MarkupPolicy:
     def _is_small_recommended_percent(self, price_opt: float, price_recommended: float | None) -> bool:
         """Проверка, что процент наценки по МРЦ укладывается в минимальный процент наценки из настроек"""
         return recommended_percent(price_opt, price_recommended) < self._rules.min_recommended_percent_markup
-
-    def _is_big_recommended_percent(self, price_opt: float, price_recommended: float | None) -> bool:
-        """Процент РРЦ больше max; выключено, если max_recommended_percent_markup == 0."""
-        if not self._rules.max_recommended_percent_markup:
-            return False
-        return recommended_percent(price_opt, price_recommended) > self._rules.max_recommended_percent_markup
 
     def _is_small_absolute_markup(self, selling_price: float, purchase_price: float) -> bool:
         """Отпускная минус закуп меньше абсолютного пола."""

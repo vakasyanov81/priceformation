@@ -76,6 +76,26 @@ def test_short_header_row_has_no_column_cell() -> None:
     assert schema.sheets[0].headers == {0: 'Артикул'}
 
 
+def test_xlsx_head_keeps_empty_top_row_and_left_column(tmp_path: Path) -> None:
+    """Координаты шапки соответствуют исходному листу при пустых краях."""
+    book = openpyxl.Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet['B2'] = 'Артикул'
+    sheet['C2'] = 'Название'
+    sheet['B3'] = 'A-1'
+    path = tmp_path / 'offset.xlsx'
+    book.save(path)
+
+    head = read_file_head(path)
+    columns: dict[int | str, str] = {1: 'code', 2: 'title'}
+    schema = build_schema(head, start_row=3, sheet_indexes=(0,), columns=columns)
+
+    first_row = head.sheets[0].rows[0]
+    assert first_row[0] == ''
+    assert schema.sheets[0].headers == {1: 'Артикул', 2: 'Название'}
+
+
 def test_column_at_row_length_has_no_header() -> None:
     """Индекс сразу после последней ячейки означает отсутствующий заголовок."""
     assert column_header((('Артикул',),), 1) == ''

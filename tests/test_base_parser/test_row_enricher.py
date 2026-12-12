@@ -1,6 +1,7 @@
 """RowEnricher: отсев и подготовка строк на заглушках сервисов — без BaseParser."""
 
 import logging
+import re
 from typing import NamedTuple
 from unittest.mock import MagicMock, patch
 
@@ -8,7 +9,8 @@ import pytest
 
 from domain.row_item.row_item import RowItem
 from parsers.base_parser.parse_statistic import ParserStats
-from parsers.base_parser.row_enricher import RowEnricher
+from parsers.base_parser.row_enricher import RowEnricher, make_row_enricher
+from parsers.base_parser.strategy_hooks import StrategyHooks
 from parsers.common_price.grouper import CommonPriceGrouper
 from parsers.strategies.homoglyphs import HomoglyphFix
 
@@ -52,6 +54,35 @@ def test_enrich_runs_services_and_sets_service_fields() -> None:
     assert row.vendor.supplier_name == _SUPPLIER
     assert row.tire.spike == 'Да'
     assert row.tire.season == 'Зимняя'
+
+
+@pytest.mark.parametrize(
+    ('season', 'source_title', 'expected'),
+    [
+        (None, 'Шина MODEL-W', 'Зимняя'),
+        (None, 'Шина MODEL-S', 'Летняя'),
+        ('лето', 'Шина MODEL-W', 'Летняя'),
+        ('ЗИМА', 'Шина MODEL-S', 'Зимняя'),
+        ('Всесезонная', 'Шина MODEL-W', 'Всесезонная'),
+        (None, 'Шина без модели', ''),
+    ],
+)
+def test_factory_passes_model_seasons_to_enrichment(
+    season: str | None, source_title: str, expected: str | None
+) -> None:
+    settings = MagicMock()
+    title_filter = MagicMock()
+    title_filter.get_prepared_title.return_value = 'Собранное название'
+    hooks = StrategyHooks(
+        find_manufacturer_on_enrich=False,
+        model_seasons=((re.compile('model-w'), 'Зимняя'), (re.compile('model-s'), 'Летняя')),
+    )
+    enricher = make_row_enricher(settings, ParserStats(), hooks, title_filter)
+    row = RowItem({'title': source_title, 'season': season})
+
+    assert enricher.enrich([row]) == [row]
+    assert row.identity.title == 'Собранное название'
+    assert row.tire.season == expected
 
 
 @pytest.mark.parametrize(

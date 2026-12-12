@@ -181,8 +181,23 @@ def test_before_title_parses_disk_without_disk_prefix() -> None:
     title = ParamsBeforeTitle(DiskComposeTochki()).prepare(row)
 
     assert title == '7.0x17 5x108 ET50 63.35 Алмаз Khomen Онтарио (КЛ216)'
+    assert (row.get_field('width'), row.get_field('diameter')) == ('7', '17')
     assert (row.disk.slot_count, row.disk.pcd1) == (5, 108)
     assert row.disk.eet == 50
+    assert row.disk.central_diameter == 63.35
+
+
+def test_before_title_rejects_bare_disk_without_fasteners() -> None:
+    """Размер и ET без крепежа не подтверждают диск API."""
+    raw = '7x17 ET50 D63,35 Онтарио Алмаз'
+    row = RowItem({'title': raw})
+
+    title = ParamsBeforeTitle(DefaultTitle()).prepare(row)
+
+    assert title == raw
+    assert row.get_field('width') is None
+    assert row.get_field('diameter') is None
+    assert row.disk.pcd1 is None
 
 
 def test_params_from_title_keeps_bare_disk_out() -> None:

@@ -42,6 +42,9 @@ _ABSOLUTE_PRICE = 1500
 _APPLY_MIN_RECOMMENDED = 0.15
 _APPLY_ABSOLUTE_PERCENT = 1.3
 _APPLY_MAX_ON = 0.10
+_NEGATIVE_MAX = -0.10
+_NEGATIVE_ABSOLUTE_FLOOR = -200
+_PRICE_WITH_NEGATIVE_MAX = 900
 _RRC_OK = 2000
 _RRC_LOW_MARGIN = 1100
 _ZERO = 0
@@ -175,19 +178,6 @@ def test_small_rrc_percent_at_min() -> None:
     assert policy._is_small_recommended_percent(_OPT, _RRC_AT_MIN) is False
 
 
-def test_is_big_recommended_percent_above_max() -> None:
-    assert _mim_policy()._is_big_recommended_percent(_OPT, _RRC_ABOVE_MAX) is True
-
-
-def test_big_rrc_percent_at_max() -> None:
-    assert _mim_policy()._is_big_recommended_percent(_OPT, _RRC_AT_MAX) is False
-
-
-def test_big_rrc_percent_max_off() -> None:
-    policy = _policy((_FIRST_RULE,), max_recommended=_ZERO)
-    assert policy._is_big_recommended_percent(_OPT, _RECOMMENDED) is False
-
-
 def test_is_small_absolute_markup_below_floor() -> None:
     assert _mim_policy()._is_small_absolute_markup(_SELLING_BELOW_FLOOR, _OPT) is True
 
@@ -234,6 +224,13 @@ def test_apply_max_off_uses_map() -> None:
 def test_apply_max_on_no_rrc_uses_map() -> None:
     policy = _apply_policy(max_recommended=_APPLY_MAX_ON)
     assert policy.apply(_OPT, None) == get_markup(_OPT, _PERCENT)
+
+
+@pytest.mark.parametrize('rrc', [None, _ZERO])
+def test_apply_without_rrc_keeps_negative_maximum(rrc: float | None) -> None:
+    policy = _apply_policy(max_recommended=_NEGATIVE_MAX, min_absolute=_NEGATIVE_ABSOLUTE_FLOOR)
+
+    assert policy.apply(_OPT, rrc) == _PRICE_WITH_NEGATIVE_MAX
 
 
 def test_map_on_opt_apply_in_range() -> None:
@@ -431,10 +428,20 @@ def test_markup_apply_uses_opt_for_map() -> None:
     assert policy.apply(5, None) == get_markup(5, _RULE_ONE.percent_markup)
 
 
-def test_markup_apply_keeps_big_rrc_over_map() -> None:
-    """Если РРЦ задан, ветка «большой процент» его не перезаписывает."""
-    policy = _three_rule_policy(min_recommended=_MIN_RECOMMENDED, max_recommended=0.1)
-    assert policy.apply(_OPT, _RRC_OK) == _RRC_OK  # recommended_percent = 1.0 > max
+@pytest.mark.parametrize(
+    ('max_recommended', 'rrc'),
+    [
+        (_MAX_RECOMMENDED, _RECOMMENDED),
+        (_MAX_RECOMMENDED, _RRC_AT_MAX),
+        (_MAX_RECOMMENDED, _RRC_ABOVE_MAX),
+        (_ZERO, _RRC_ABOVE_MAX),
+        (_NEGATIVE_MAX, _RRC_ABOVE_MAX),
+    ],
+)
+def test_apply_keeps_rrc_regardless_of_maximum(max_recommended: float, rrc: float) -> None:
+    policy = _apply_policy(max_recommended=max_recommended)
+
+    assert policy.apply(_OPT, rrc) == rrc
 
 
 def test_recommended_or_map_zero_opt_uses_map() -> None:
