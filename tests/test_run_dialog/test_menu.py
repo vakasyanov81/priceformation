@@ -226,6 +226,32 @@ def test_unknown_shortcut_is_ignored(
     assert ask_action() is MENU_ITEMS[0].action
 
 
+def test_unknown_key_keeps_middle_selection(_interactive: _FakeVendorService, monkeypatch: pytest.MonkeyPatch) -> None:
+    presses = [KeyPress(Key.DOWN), KeyPress(Key.OTHER, '?')]
+    presses.append(KeyPress(Key.ENTER))
+    monkeypatch.setattr(navigation, 'read_key', _presses(*presses))
+
+    assert ask_action() is MENU_ITEMS[1].action
+
+
+def test_drom_line_menu_passes_full_prompt_and_answers(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, 'stdin', _NotTty())
+    reader = MagicMock(return_value=AnswerResult.SEND_DROM_ALL)
+    monkeypatch.setattr(menu, 'read_action', reader)
+
+    assert menu.ask_drom_action() is AnswerResult.SEND_DROM_ALL
+    prompt, answers = reader.call_args.args
+    assert 'Отправить прайс Автошины' in prompt
+    assert 'Отправить прайс Аккумуляторы' in prompt
+    assert 'Отправить все прайсы' in prompt
+    assert answers == {
+        '1': AnswerResult.SEND_DROM_TIRE,
+        '2': AnswerResult.SEND_DROM_AKB,
+        '3': AnswerResult.SEND_DROM_ALL,
+        'q': AnswerResult.EXIT,
+    }
+
+
 def test_toggle_failure_keeps_menu_alive(
     _interactive: _FakeVendorService,
     monkeypatch: pytest.MonkeyPatch,
