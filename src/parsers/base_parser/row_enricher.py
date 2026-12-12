@@ -97,6 +97,7 @@ class RowEnricher:
         self.manufacturers.apply_manufacturer(row_item)
         self.categories.lookup.correction_category(row_item)
         row_item.set_field('supplier_name', self._settings.parser_params().supplier.name)
+        row_item.source_spike = row_item.source_spike or row_item.tire.spike
         row_item.set_field('spike', get_spike_title(row_item))
         row_item.set_field('season', replace_season(row_item, self._model_seasons))
         return row_item

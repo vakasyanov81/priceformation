@@ -95,7 +95,7 @@ def test_registry_describes_every_vo_field() -> None:
     vo_classes = get_type_hints(RowItem)
 
     for entry in dataclasses.fields(RowItem):
-        if entry.name in {'extra', '_errors', '_set_keys'}:
+        if entry.name in {'extra', '_errors', '_set_keys', 'source_spike'}:
             continue
         vo_fields = {vo_field.name for vo_field in dataclasses.fields(vo_classes[entry.name])}
         assert described & {(entry.name, name) for name in vo_fields} == {

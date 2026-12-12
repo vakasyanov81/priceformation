@@ -9,6 +9,7 @@ import pytest
 from domain.row_item.row_item import RowItem
 from parsers.base_parser.parse_statistic import ParserStats
 from parsers.base_parser.row_enricher import RowEnricher
+from parsers.common_price.grouper import CommonPriceGrouper
 from parsers.strategies.homoglyphs import HomoglyphFix
 
 _SUPPLIER = 'Поставщик'
@@ -51,6 +52,30 @@ def test_enrich_runs_services_and_sets_service_fields() -> None:
     assert row.vendor.supplier_name == _SUPPLIER
     assert row.tire.spike == 'Да'
     assert row.tire.season == 'Зимняя'
+
+
+@pytest.mark.parametrize(
+    ('first', 'second', 'dispute', 'second_display'),
+    [
+        ('да', 'нет', 'шип', ''),
+        ('yes', 'no', 'шип', ''),
+        ('ш.', 'нет', 'шип', ''),
+        ('да', None, None, ''),
+        ('да', 'yes', None, 'Да'),
+    ],
+)
+def test_grouping_keeps_explicit_spike_conflict_after_enrichment(
+    first: str, second: str | None, dispute: str | None, second_display: str
+) -> None:
+    product = {'title': _TITLE, 'model': 'Test'}
+    rows = [RowItem(dict(product, spike=spike)) for spike in (first, second)]
+    enriched = _setup().enricher.enrich(rows)
+
+    grouped = CommonPriceGrouper(enriched).get_double_row_items()
+
+    assert grouped == rows
+    assert [row.duplicate.disputed for row in grouped] == [dispute, dispute]
+    assert [row.to_dict()['spike'] for row in grouped] == ['Да', second_display]
 
 
 def test_enrich_accumulates_homoglyph_statistics_across_rows() -> None:
