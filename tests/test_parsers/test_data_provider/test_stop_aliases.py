@@ -5,6 +5,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from parsers.base_parser.alias_container import AliasContainer
+from parsers.base_parser.base_finder import BaseFinder
 from parsers.data_provider.manufacturer_aliases import (
     ManufacturerAliasesProviderBase,
     ManufacturerAliasesProviderFromUserConfig,
@@ -90,6 +92,23 @@ def test_manufacturer_group_uses_group_or_key() -> None:
     assert manufacturer_group('НКШЗ', {}) == 'нкшз'
     assert manufacturer_group('Cordiant', aliases) == 'cordiant'
     assert manufacturer_group('Aeolus', {'Aeolus': {'aliases': [], 'group': ''}}) == 'aeolus'
+
+
+def test_group_without_aliases_keeps_brand_searchable() -> None:
+    brand = 'Nortec'
+    aliases = {brand: {'group': 'Алтайшина'}}
+    finder_map = aliases_for_finder(aliases)
+    finder = BaseFinder(AliasContainer(finder_map))
+
+    assert finder_map == {brand: ()}
+    assert finder.find_word_in_title('NORTEC-16') == (brand, 'NORTEC')
+    assert finder.find_word_in_title('SuperNortec') == (None, None)
+    assert manufacturer_group(brand, aliases) == 'алтайшина'
+
+
+@pytest.mark.parametrize('aliases', [{}, None])
+def test_manufacturer_group_without_aliases_uses_normalized_name(aliases: dict[str, Any] | None) -> None:
+    assert manufacturer_group(' Nortec ', aliases) == 'nortec'
 
 
 def test_manufacturer_group_lookup_once_per_map() -> None:
