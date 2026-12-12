@@ -168,6 +168,16 @@ def test_missing_supplier_does_not_inherit_literal_priority() -> None:
     assert ordered == [literal, unnamed]
 
 
+def test_priority_missing_group_id_does_not_collide_with_group_one() -> None:
+    unassigned = _double(_POSHK, 5000, 1)
+    unassigned.duplicate = replace(unassigned.duplicate, group_by_params=None)
+    group_one = _double(_MIM, 5000, 1, group=1)
+
+    ordered = priority_first([group_one, unassigned], ())
+
+    assert ordered == [unassigned, group_one]
+
+
 def test_on_order_detected_by_word_in_available() -> None:
     """Под заказ — по слову «заказ» без учёта регистра; пустое наличие — в наличии."""
     assert is_on_order(RowItem({'available': 'ПОД ЗАКАЗ'}))
