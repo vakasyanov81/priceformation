@@ -365,6 +365,16 @@ def test_jsonl_incompatible_schema_error_names_file(tmp_path: Path) -> None:
     assert str(error.value).startswith(f'{expected_path}:')
 
 
+def test_jsonl_case_collision_error_names_planned_file(tmp_path: Path) -> None:
+    schema = {'template_id': 'example', 'product_group': 'tire_and_disk', 'schema_version': 1}
+    expected_path = tmp_path / 'price.jsonl'
+
+    with pytest.raises(ConfigValidationError) as error:
+        check_existing(tmp_path, {'PRICE.jsonl': schema}, {expected_path.name: schema})
+
+    assert str(error.value).startswith(f'{expected_path}: несовместимые метаданные JSONL')
+
+
 def test_jsonl_meta_keeps_cyrillic_literal(tmp_path: Path) -> None:
     """result_meta.json читают глазами: названия колонок кириллицей, а не \\uXXXX."""
     write_template_jsonl(write_data, ForInner, str(tmp_path))
