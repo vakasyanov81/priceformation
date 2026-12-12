@@ -271,10 +271,19 @@ def test_json_routing_preserves_values_and_ignores_missing_columns() -> None:
 
 def test_initial_routing_state_requires_resolved_files() -> None:
     routing = _routing(_section('tires'))
+    table = _table(0, _row(1, {'1': 'Шина'}))
+    reader = _Reader(['prices.xlsx'], [table])
 
     assert routing.unrouted_rows == 0
-    with pytest.raises(RuntimeError, match='Файлы поставщика не разрешены перед маршрутизацией'):
+    with pytest.raises(RuntimeError, match=r'^Файлы поставщика не разрешены перед маршрутизацией$'):
         routing.read_rows('tires')
+
+    assert routing.resolve('tires', reader) == ['prices.xlsx']
+    assert routing.read_rows('tires') == [{'title': 'Шина'}]
+    assert routing.resolve('tires', reader) == ['prices.xlsx']
+    assert routing.read_rows('tires') == [{'title': 'Шина'}]
+    assert len(reader.price_calls) == 1
+    assert reader.raw_calls == ['prices.xlsx']
 
 
 def test_discovery_receives_complete_section_parameters() -> None:
