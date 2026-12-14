@@ -78,14 +78,12 @@ def test_is_vendor_enabled_reads_real_config_from_injected_provider(tmp_path: Pa
         config = {
             'code': '1',
             'name': 'Запаска',
-            'product_groups': [
-                {
-                    'id': 'tire_and_disk',
-                    'start_row': 2,
-                    'file_templates': ['price*.xlsx'],
-                    'sections': [{'id': '1', 'columns': {'0': 'code', '1': 'title'}}],
-                }
-            ],
+            'product_groups': [{
+                'id': 'tire_and_disk',
+                'start_row': 2,
+                'file_templates': ['price*.xlsx'],
+                'sections': [{'id': '1', 'columns': {'0': 'code', '1': 'title'}}],
+            }],
         }
         path = Path(provider.config_file('vendors/zapaska.json'))
         path.parent.mkdir(parents=True, exist_ok=True)

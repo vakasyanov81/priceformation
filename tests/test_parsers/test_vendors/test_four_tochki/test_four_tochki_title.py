@@ -38,17 +38,15 @@ def test_truck_title_skips_empty_model() -> None:
 
 
 def test_truck_title_keeps_camera_and_sidewall() -> None:
-    row = RowItem(
-        {
-            'manufacturer_name': 'Triangle',
-            'model': 'TRD06',
-            'layering': '20',
-            'camera_type': 'TL',
-            'inscription_on_the_side': '3PMSF',
-            'index_load': '157/154',
-            'index_velocity': 'K',
-        }
-    )
+    row = RowItem({
+        'manufacturer_name': 'Triangle',
+        'model': 'TRD06',
+        'layering': '20',
+        'camera_type': 'TL',
+        'inscription_on_the_side': '3PMSF',
+        'index_load': '157/154',
+        'index_velocity': 'K',
+    })
     title = truck_title(row, '315/80R22.5')
     assert title == '315/80R22.5 Triangle TRD06 157/154K 20PR TL 3PMSF'
 
@@ -61,16 +59,14 @@ def test_truck_title_includes_axis() -> None:
 
 
 def test_default_title_includes_runflat() -> None:
-    row = RowItem(
-        {
-            'manufacturer_name': 'Pirelli',
-            'model': 'Scorpion Verde All-Season',
-            'camera_type': 'TL',
-            'index_load': '103',
-            'index_velocity': 'H',
-            'run_flat': 'Да',
-        }
-    )
+    row = RowItem({
+        'manufacturer_name': 'Pirelli',
+        'model': 'Scorpion Verde All-Season',
+        'camera_type': 'TL',
+        'index_load': '103',
+        'index_velocity': 'H',
+        'run_flat': 'Да',
+    })
     title = default_tire_title(row, '235/60R18')
     assert title == '235/60R18 Pirelli Scorpion Verde All-Season 103H TL RunFlat'
 
@@ -175,35 +171,31 @@ def test_prepared_title_width_postfix(fields: dict[str, Any], expected: str) -> 
 
 def test_default_title_all_parts() -> None:
     """Все поля обычного title попадают в строку целиком."""
-    row = RowItem(
-        {
-            'manufacturer_name': 'Pirelli',
-            'model': 'Scorpion',
-            'layering': '20',
-            'camera_type': 'TL',
-            'inscription_on_the_side': '3PMSF',
-            'index_load': '103',
-            'index_velocity': 'H',
-            'run_flat': 'Да',
-        }
-    )
+    row = RowItem({
+        'manufacturer_name': 'Pirelli',
+        'model': 'Scorpion',
+        'layering': '20',
+        'camera_type': 'TL',
+        'inscription_on_the_side': '3PMSF',
+        'index_load': '103',
+        'index_velocity': 'H',
+        'run_flat': 'Да',
+    })
 
     assert default_tire_title(row, '235/60R18') == '235/60R18 Pirelli Scorpion 103H 20PR TL 3PMSF RunFlat'
 
 
 def test_ext_diameter_title_all_parts() -> None:
     """Title с внешним диаметром заполнен всеми необязательными полями."""
-    row = RowItem(
-        {
-            'manufacturer_name': 'Pirelli',
-            'model': 'Scorpion',
-            'ext_diameter': 31,
-            'index_load': '103',
-            'us_aff_designation': 'EU',
-            'inscription_on_the_side': '3PMSF',
-            'run_flat': 'Да',
-        }
-    )
+    row = RowItem({
+        'manufacturer_name': 'Pirelli',
+        'model': 'Scorpion',
+        'ext_diameter': 31,
+        'index_load': '103',
+        'us_aff_designation': 'EU',
+        'inscription_on_the_side': '3PMSF',
+        'run_flat': 'Да',
+    })
 
     assert ext_diameter_title(row, '235/60R18') == '235/60R18 Pirelli Scorpion 103 EU 3PMSF RunFlat'
 

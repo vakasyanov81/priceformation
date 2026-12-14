@@ -373,28 +373,24 @@ def test_manufacturer_from_category_reader_is_wired() -> None:
         {
             'code': '3',
             'name': 'Пионер',
-            'product_groups': [
-                {
-                    'id': 'tire_and_disk',
-                    'start_row': 12,
-                    'file_templates': ['price*.xls'],
-                    'behavior': {
-                        'pipeline': ['category', 'min_rest', 'markup', 'title'],
-                        'find_manufacturer_on_enrich': False,
-                        'rest': 'minus_reserve',
-                    },
-                    'sections': [
-                        {
-                            'id': '3',
-                            'name': 'Пионер',
-                            'columns': {'1': 'title', '2': 'price_opt', '4': 'rest_count', '5': 'reserve_count'},
-                            'category': {'strategy': 'header_rows', 'zero_rest_categories': ['прочие']},
-                            'title': {'strategy': 'manufacturer_from_category'},
-                            'pricing': {'policy': 'map_on_opt'},
-                        }
-                    ],
-                }
-            ],
+            'product_groups': [{
+                'id': 'tire_and_disk',
+                'start_row': 12,
+                'file_templates': ['price*.xls'],
+                'behavior': {
+                    'pipeline': ['category', 'min_rest', 'markup', 'title'],
+                    'find_manufacturer_on_enrich': False,
+                    'rest': 'minus_reserve',
+                },
+                'sections': [{
+                    'id': '3',
+                    'name': 'Пионер',
+                    'columns': {'1': 'title', '2': 'price_opt', '4': 'rest_count', '5': 'reserve_count'},
+                    'category': {'strategy': 'header_rows', 'zero_rest_categories': ['прочие']},
+                    'title': {'strategy': 'manufacturer_from_category'},
+                    'pricing': {'policy': 'map_on_opt'},
+                }],
+            }],
         },
         'pioner',
         'pioner.json',

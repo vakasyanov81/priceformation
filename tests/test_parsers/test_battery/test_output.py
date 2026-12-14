@@ -25,20 +25,18 @@ from tests.group_output_examples import group_writer
 
 
 def _source() -> BatteryOutputSource:
-    position = BatteryItem.from_fields(
-        {
-            'title': 'XTREME Arctic 60',
-            'code': '001',
-            'price_opt': '4000.10',
-            'price_recommended': '5500.20',
-            'rest_count': 1,
-            'efb': False,
-            'length_mm': '302.0',
-            'width_mm': '172.0',
-            'height_mm': '220.0',
-            'weight': '24.0',
-        }
-    )
+    position = BatteryItem.from_fields({
+        'title': 'XTREME Arctic 60',
+        'code': '001',
+        'price_opt': '4000.10',
+        'price_recommended': '5500.20',
+        'rest_count': 1,
+        'efb': False,
+        'length_mm': '302.0',
+        'width_mm': '172.0',
+        'height_mm': '220.0',
+        'weight': '24.0',
+    })
     return BatteryOutputSource(BatteryResult((position,)))
 
 

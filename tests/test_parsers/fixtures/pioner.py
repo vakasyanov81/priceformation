@@ -8,16 +8,14 @@ from typing import Any
 def pioner_one_item_result() -> dict[str, Any]:
     """one file, one price row parse result"""
     return {
-        'file_prices\\pioner\\price.xls': [
-            {
-                'title': 'Автокамера 14.00-24',
-                'price_opt': '2200,0 Руб.',
-                'rest_count': 20.0,
-                'reserve_count': '',
-                'supplier_name': 'Пионер',
-                'price_markup': 2350.0,
-            }
-        ]
+        'file_prices\\pioner\\price.xls': [{
+            'title': 'Автокамера 14.00-24',
+            'price_opt': '2200,0 Руб.',
+            'rest_count': 20.0,
+            'reserve_count': '',
+            'supplier_name': 'Пионер',
+            'price_markup': 2350.0,
+        }]
     }
 
 

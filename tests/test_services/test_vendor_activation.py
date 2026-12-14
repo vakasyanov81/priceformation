@@ -13,19 +13,15 @@ _ACTIVATION_FILE = 'vendor_activation.json'
 
 
 def _config(code: str, name: str) -> str:
-    return json.dumps(
-        {
-            'code': code,
-            'name': name,
-            'product_groups': [
-                {
-                    'id': 'tire_and_disk',
-                    'file_templates': ['*.xls'],
-                    'sections': [{'id': code, 'columns': {'1': 'title'}}],
-                }
-            ],
-        }
-    )
+    return json.dumps({
+        'code': code,
+        'name': name,
+        'product_groups': [{
+            'id': 'tire_and_disk',
+            'file_templates': ['*.xls'],
+            'sections': [{'id': code, 'columns': {'1': 'title'}}],
+        }],
+    })
 
 
 def _write_vendors(provider: FakeConfigProvider, files: dict[str, str]) -> None:

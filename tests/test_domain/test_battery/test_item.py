@@ -227,13 +227,11 @@ def test_direct_construction_cannot_bypass_invariants(
 
 def test_registry_conversions_agree_with_typed_model(plant_fields: dict[str, object]) -> None:
     """Каждый ключ реестра соответствует преобразованию своего типизированного поля."""
-    plant_fields.update(
-        {
-            'current_standard': 'EN',
-            'supplier_name': 'План-Т',
-            'certificate_url': 'https://example.org/certificate',
-        }
-    )
+    plant_fields.update({
+        'current_standard': 'EN',
+        'supplier_name': 'План-Т',
+        'certificate_url': 'https://example.org/certificate',
+    })
     battery = BatteryItem.from_fields(plant_fields)
     actual = {}
     for component in (battery.identity, battery.electrical, battery.case, battery.offer):

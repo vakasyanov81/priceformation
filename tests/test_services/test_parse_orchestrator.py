@@ -492,12 +492,10 @@ def test_black_list_skips_accumulate_across_vendors() -> None:
     """Пропуски black_list суммируются по всем поставщикам."""
     orchestrator = _orchestrator()
 
-    parsed = orchestrator.parse_all(
-        [
-            (cast(type[BaseParser], FakeParserWithBlackListSkips), None),
-            (cast(type[BaseParser], FakeParserWithBlackListSkips), None),
-        ]
-    )
+    parsed = orchestrator.parse_all([
+        (cast(type[BaseParser], FakeParserWithBlackListSkips), None),
+        (cast(type[BaseParser], FakeParserWithBlackListSkips), None),
+    ])
 
     assert parsed.total_statistics().black_list_skips == 6
 

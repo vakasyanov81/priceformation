@@ -193,13 +193,11 @@ def test_empty_package_preserves_group_through_output() -> None:
 
 def test_section_headers_are_excluded_before_model_creation() -> None:
     battery_handler = _battery_handler()
-    parsed = battery_handler.process_fields(
-        [
-            {'title': 'Раздел аккумуляторов', 'capacity_ah': 'не число'},
-            _fields(),
-            {'code': '  ', 'price_recommended': 'РРЦ'},
-        ]
-    )
+    parsed = battery_handler.process_fields([
+        {'title': 'Раздел аккумуляторов', 'capacity_ah': 'не число'},
+        _fields(),
+        {'code': '  ', 'price_recommended': 'РРЦ'},
+    ])
     assert len(parsed.positions) == 1
     assert parsed.positions[0].identity.code == '001'
 

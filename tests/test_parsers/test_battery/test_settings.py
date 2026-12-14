@@ -45,14 +45,12 @@ def _section(config: VendorConfig) -> BatterySection:
 def test_battery_section_reads_public_routing_fields() -> None:
     config = _config(
         {
-            'sections': [
-                {
-                    'id': 'second',
-                    'name': 'Аккумуляторы второй лист',
-                    'sheet_info': 'АКБ',
-                    'sheet_indexes': [1],
-                }
-            ]
+            'sections': [{
+                'id': 'second',
+                'name': 'Аккумуляторы второй лист',
+                'sheet_info': 'АКБ',
+                'sheet_indexes': [1],
+            }]
         }
     )
 
@@ -133,25 +131,19 @@ MARKUP_EXAMPLES = [(0.2, '6000'), (0.35, '6750'), (0, '5000')]
 @pytest.mark.parametrize('recommended', [5000, 4900])
 def test_markup_comes_from_pricing_rules(percent: float, expected: str, recommended: int) -> None:
     section = _section(
-        _config(
-            {
-                'columns': {'0': 'code', '1': 'title', '2': 'rest_count', '3': 'price_recommended'},
-                'pricing': {'rules': {'markup_rules': [{'min': 0, 'max': 999999999, 'percent': percent}]}},
-            }
-        )
+        _config({
+            'columns': {'0': 'code', '1': 'title', '2': 'rest_count', '3': 'price_recommended'},
+            'pricing': {'rules': {'markup_rules': [{'min': 0, 'max': 999999999, 'percent': percent}]}},
+        })
     )
     battery_handler = make_battery_handler(section, 'plant')
-    parsed = battery_handler.process_fields(
-        [
-            {
-                'code': '001',
-                'title': 'XTREME Arctic',
-                'rest_count': 1,
-                'price_opt': 5000,
-                'price_recommended': recommended,
-            }
-        ]
-    )
+    parsed = battery_handler.process_fields([{
+        'code': '001',
+        'title': 'XTREME Arctic',
+        'rest_count': 1,
+        'price_opt': 5000,
+        'price_recommended': recommended,
+    }])
     assert battery_handler.prepare_output(parsed)[0]['sale_price'] == expected
 
 
@@ -260,18 +252,16 @@ def test_xlsx_routing_maps_battery_fields_before_creating_positions(tmp_path: Pa
     sheet.append(['001', ' XTREME   +EFB 60 ', '>30', 5500.25, 60])
     workbook.save(path)
     workbook.close()
-    config = _config(
-        {
-            'start_row': 2,
-            'columns': {
-                '0': 'code',
-                '1': 'title',
-                '2': 'rest_count',
-                '3': 'price_recommended',
-                '4': 'capacity_ah',
-            },
-        }
-    )
+    config = _config({
+        'start_row': 2,
+        'columns': {
+            '0': 'code',
+            '1': 'title',
+            '2': 'rest_count',
+            '3': 'price_recommended',
+            '4': 'capacity_ah',
+        },
+    })
     section = _section(config)
     battery_handler = make_battery_handler(section, 'plant')
     routing = VendorRouting(config)

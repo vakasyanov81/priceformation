@@ -16,27 +16,25 @@ from parsers.vendor_config.battery_settings import BatterySettings
 
 
 def _position(**changes: object) -> BatteryItem:
-    return BatteryItem.from_fields(
-        {
-            'manufacturer_name': 'Алькор (Тюмень)',
-            'model': 'XTREME +EFB',
-            'capacity_ah': 60,
-            'starting_current_a': 650,
-            'length_mm': 242,
-            'width_mm': 175,
-            'height_mm': 190,
-            'terminal_type': 'стандарт',
-            'polarity': '0, L',
-            'efb': True,
-            'agm': False,
-            'supplier_name': 'plant',
-            'code': '001',
-            'code_art': 'article',
-            'price_recommended': 8000,
-            'rest_count': 10,
-            **changes,
-        }
-    )
+    return BatteryItem.from_fields({
+        'manufacturer_name': 'Алькор (Тюмень)',
+        'model': 'XTREME +EFB',
+        'capacity_ah': 60,
+        'starting_current_a': 650,
+        'length_mm': 242,
+        'width_mm': 175,
+        'height_mm': 190,
+        'terminal_type': 'стандарт',
+        'polarity': '0, L',
+        'efb': True,
+        'agm': False,
+        'supplier_name': 'plant',
+        'code': '001',
+        'code_art': 'article',
+        'price_recommended': 8000,
+        'rest_count': 10,
+        **changes,
+    })
 
 
 def _group_ids(package: BatteryResult) -> list[int]:

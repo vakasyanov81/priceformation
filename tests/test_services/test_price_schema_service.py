@@ -19,16 +19,14 @@ _VENDOR = {
     'enabled': 1,
     'code': '4',
     'name': 'Мим',
-    'product_groups': [
-        {
-            'id': 'tire_and_disk',
-            'start_row': 2,
-            'file_templates': ['price*.xlsx'],
-            'sections': [
-                {'id': '4', 'sheet_indexes': [0], 'columns': {'0': 'code', '1': 'title'}},
-            ],
-        }
-    ],
+    'product_groups': [{
+        'id': 'tire_and_disk',
+        'start_row': 2,
+        'file_templates': ['price*.xlsx'],
+        'sections': [
+            {'id': '4', 'sheet_indexes': [0], 'columns': {'0': 'code', '1': 'title'}},
+        ],
+    }],
 }
 
 
