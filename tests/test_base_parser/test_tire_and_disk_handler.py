@@ -53,17 +53,15 @@ def test_process_uses_collaborators_and_finishes_statistics() -> None:
         settings=MagicMock(),
         pipeline=RowPipeline(StrategyHooks(pipeline=('markup',)), row_filters, enricher, row_processor),
     )
-    position = group_handler.create_position(
-        {
-            'title': 'Шина',
-            'price_opt': 100,
-            'price_markup': 110,
-            'rest_count': 2,
-            'type_corrected': True,
-            'title_conflict': True,
-            'title_not_composed': True,
-        }
-    )
+    position = group_handler.create_position({
+        'title': 'Шина',
+        'price_opt': 100,
+        'price_markup': 110,
+        'rest_count': 2,
+        'type_corrected': True,
+        'title_conflict': True,
+        'title_not_composed': True,
+    })
 
     package = group_handler.process([position])
 

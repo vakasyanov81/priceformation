@@ -34,17 +34,15 @@ def _vendor() -> RawConfig:
 def _common() -> RawConfig:
     return {
         'defaults': {'start_row': 1, 'file_templates': ['*.xlsx']},
-        'product_groups': [
-            {
-                'id': 'tire_and_disk',
-                'defaults': {
-                    'start_row': 2,
-                    'columns': {'0': 'title'},
-                    'title': {'params_from_title': True},
-                    'behavior': {'min_rest': 9},
-                },
-            }
-        ],
+        'product_groups': [{
+            'id': 'tire_and_disk',
+            'defaults': {
+                'start_row': 2,
+                'columns': {'0': 'title'},
+                'title': {'params_from_title': True},
+                'behavior': {'min_rest': 9},
+            },
+        }],
         'title_reference_order': ['demo'],
     }
 

@@ -12,27 +12,25 @@ from parsers.writer.templates.iwrite_template import (
     WriteExclude,
 )
 
-write_data = [
-    {
-        'code': 87674341266.0,
-        'title': '225/40R18 Crossleader 92Y',
-        'mark': 'CROSSLEADER',
-        'model': 'DSU02',
-        'diameter': '18',
-        'width': '225',
-        'profile': '40',
-        'index_velocity': 'Y',
-        'index_load': '92',
-        'rest_count': 4.0,
-        'price_opt': 3457.0,
-        'price_recommended': '',
-        'supplier_name': 'Мим',
-        'price_markup': 3980.0,
-        'type_production': 'Автошина',
-        'percent_markup': 15.13,
-        'absolute_markup': 523.0,
-    }
-]
+write_data = [{
+    'code': 87674341266.0,
+    'title': '225/40R18 Crossleader 92Y',
+    'mark': 'CROSSLEADER',
+    'model': 'DSU02',
+    'diameter': '18',
+    'width': '225',
+    'profile': '40',
+    'index_velocity': 'Y',
+    'index_load': '92',
+    'rest_count': 4.0,
+    'price_opt': 3457.0,
+    'price_recommended': '',
+    'supplier_name': 'Мим',
+    'price_markup': 3980.0,
+    'type_production': 'Автошина',
+    'percent_markup': 15.13,
+    'absolute_markup': 523.0,
+}]
 
 result_body_drom = {
     'cell(1,0)': 'Автошина',

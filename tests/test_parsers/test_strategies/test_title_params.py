@@ -166,14 +166,12 @@ def test_empty_column_is_filled_without_log(watch_logger: LoggerWatcher) -> None
 
 def test_before_title_composes_tire_from_raw_title() -> None:
     """Поля берутся из исходного названия до сборки; бренд и модель — из колонок прайса."""
-    row = RowItem(
-        {
-            'title': '205/65R16 95T Brina Nordico V-522 TL (102 шип.)',
-            'manufacturer_name': 'Viatti',
-            'model': 'Brina Nordico V-522',
-            'tire_type': 'Легковая',
-        }
-    )
+    row = RowItem({
+        'title': '205/65R16 95T Brina Nordico V-522 TL (102 шип.)',
+        'manufacturer_name': 'Viatti',
+        'model': 'Brina Nordico V-522',
+        'tire_type': 'Легковая',
+    })
 
     title = ParamsBeforeTitle(TireCompose('four_tochki')).prepare(row)
 
@@ -183,14 +181,12 @@ def test_before_title_composes_tire_from_raw_title() -> None:
 
 def test_before_title_parses_disk_without_disk_prefix() -> None:
     """У диска API слова «Диск» нет: разбор с крепежом, название собирается по колонкам."""
-    row = RowItem(
-        {
-            'title': '7x17/5x108 ET50 D63,35 Онтарио (КЛ216) Алмаз',
-            'manufacturer_name': 'Khomen',
-            'model': 'Онтарио (КЛ216)',
-            'color': 'Алмаз',
-        }
-    )
+    row = RowItem({
+        'title': '7x17/5x108 ET50 D63,35 Онтарио (КЛ216) Алмаз',
+        'manufacturer_name': 'Khomen',
+        'model': 'Онтарио (КЛ216)',
+        'color': 'Алмаз',
+    })
 
     title = ParamsBeforeTitle(DiskComposeTochki()).prepare(row)
 

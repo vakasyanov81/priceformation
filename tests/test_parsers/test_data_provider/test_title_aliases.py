@@ -17,12 +17,10 @@ from parsers.data_provider.title_aliases import (
 _ALIASES_FILE = 'title_aliases.json'
 _DISK_SUPPLIER = 'Запаска (диски)'
 _TIRE_SUPPLIER = 'Запаска (шины)'
-_ALIASES_JSON = json.dumps(
-    {
-        _DISK_SUPPLIER: {'Replay Honda': ['Replay HND']},
-        _TIRE_SUPPLIER: {'Three-A': ['THREE-A']},
-    }
-)
+_ALIASES_JSON = json.dumps({
+    _DISK_SUPPLIER: {'Replay Honda': ['Replay HND']},
+    _TIRE_SUPPLIER: {'Three-A': ['THREE-A']},
+})
 
 
 def test_title_aliases_base_raises() -> None:

@@ -77,25 +77,21 @@ def test_new_vendor_from_json_config(tmp_path: Path) -> None:
             {
                 'code': 't1',
                 'name': 'Тестовый поставщик',
-                'product_groups': [
-                    {
-                        'id': 'tire_and_disk',
-                        'start_row': 2,
-                        'file_templates': ['price*.xls*'],
-                        'sections': [
-                            {
-                                'id': 't1',
-                                'name': 'Основной',
-                                'sheet_indexes': [0],
-                                'columns': {'0': 'title', '1': 'price_opt', '2': 'rest_count'},
-                                'pricing': {
-                                    'policy': 'map_on_opt',
-                                    'rules': {'markup_rules': {'r1': {'min': 0, 'max': 10000, 'percent': 0.2}}},
-                                },
-                            }
-                        ],
-                    }
-                ],
+                'product_groups': [{
+                    'id': 'tire_and_disk',
+                    'start_row': 2,
+                    'file_templates': ['price*.xls*'],
+                    'sections': [{
+                        'id': 't1',
+                        'name': 'Основной',
+                        'sheet_indexes': [0],
+                        'columns': {'0': 'title', '1': 'price_opt', '2': 'rest_count'},
+                        'pricing': {
+                            'policy': 'map_on_opt',
+                            'rules': {'markup_rules': {'r1': {'min': 0, 'max': 10000, 'percent': 0.2}}},
+                        },
+                    }],
+                }],
             },
             ensure_ascii=False,
         )
@@ -151,27 +147,21 @@ def test_new_vendor_has_no_python_code(tmp_path: Path) -> None:
     import json
 
     (vendors_dir / 'minimal.json').write_text(
-        json.dumps(
-            {
-                'code': 'm1',
-                'name': 'Минимальный',
-                'product_groups': [
-                    {
-                        'id': 'tire_and_disk',
-                        'start_row': 1,
-                        'file_templates': ['data.json'],
-                        'sections': [
-                            {
-                                'id': 'm1',
-                                'name': 'Раздел 1',
-                                'sheet_indexes': [0],
-                                'columns': {'0': 'code', '1': 'title'},
-                            }
-                        ],
-                    }
-                ],
-            }
-        )
+        json.dumps({
+            'code': 'm1',
+            'name': 'Минимальный',
+            'product_groups': [{
+                'id': 'tire_and_disk',
+                'start_row': 1,
+                'file_templates': ['data.json'],
+                'sections': [{
+                    'id': 'm1',
+                    'name': 'Раздел 1',
+                    'sheet_indexes': [0],
+                    'columns': {'0': 'code', '1': 'title'},
+                }],
+            }],
+        })
     )
 
     init_cfg(

@@ -26,17 +26,15 @@ def test_column_helper_reads_inner_type_column() -> None:
 
 
 def test_column_helper_reads_optional_keys() -> None:
-    helper = ColumnHelper(
-        {
-            'Цена': {
-                'style': {'width': _STYLE_WIDTH},
-                'field': RowItem.price_opt.name,
-                'format': '@',
-                'skip': True,
-                'default_value': '0',
-            }
+    helper = ColumnHelper({
+        'Цена': {
+            'style': {'width': _STYLE_WIDTH},
+            'field': RowItem.price_opt.name,
+            'format': '@',
+            'skip': True,
+            'default_value': '0',
         }
-    )
+    })
     assert helper.name == 'Цена'
     assert helper.field == RowItem.price_opt.name
     assert helper.style_width == _STYLE_WIDTH

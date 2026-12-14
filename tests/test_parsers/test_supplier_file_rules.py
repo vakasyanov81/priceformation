@@ -41,4 +41,4 @@ def test_plan_files_does_not_rename_json() -> None:
     with pytest.raises(SupplierPriceFileNameError) as caught:
         plan_files('zapaska', rules, [source])
 
-    assert str(caught.value) == ('Файл catalog.json не подходит поставщику «zapaska»: разбор читает только price*.json')
+    assert str(caught.value) == 'Файл catalog.json не подходит поставщику «zapaska»: разбор читает только price*.json'

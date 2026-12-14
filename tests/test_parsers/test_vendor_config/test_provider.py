@@ -16,20 +16,16 @@ from parsers.vendor_config.provider import (
 
 FOLDER = 'vendors'
 ACTIVATION_FILE = 'vendor_activation.json'
-MIM_JSON = json.dumps(
-    {
-        'code': 'mim',
-        'name': 'Мим',
-        'product_groups': [
-            {
-                'id': 'tire_and_disk',
-                'start_row': 2,
-                'file_templates': ['*.xls'],
-                'sections': [{'id': 'mim', 'columns': {'1': 'manufacturer_name'}}],
-            }
-        ],
-    }
-)
+MIM_JSON = json.dumps({
+    'code': 'mim',
+    'name': 'Мим',
+    'product_groups': [{
+        'id': 'tire_and_disk',
+        'start_row': 2,
+        'file_templates': ['*.xls'],
+        'sections': [{'id': 'mim', 'columns': {'1': 'manufacturer_name'}}],
+    }],
+})
 
 
 def _markup_shelves(config: VendorConfig) -> list[tuple[float, float, float]]:

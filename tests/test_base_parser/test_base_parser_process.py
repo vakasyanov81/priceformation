@@ -108,12 +108,10 @@ def test_default_file_reader_uses_parse_config() -> None:
 def test_process_sums_rows_from_two_files() -> None:
     first_rows: list[dict[str, Any]] = [_row() for _ in range(_FIRST_COUNT)]
     second_rows: list[dict[str, Any]] = [_row() for _ in range(_SECOND_COUNT)]
-    parser = _parser(
-        {
-            _FIRST_FILE: first_rows,
-            _SECOND_FILE: second_rows,
-        }
-    )
+    parser = _parser({
+        _FIRST_FILE: first_rows,
+        _SECOND_FILE: second_rows,
+    })
 
     assert parser.process() == _TOTAL_COUNT
     assert len(parser.parsed_items) == _TOTAL_COUNT

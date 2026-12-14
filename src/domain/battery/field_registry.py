@@ -41,15 +41,13 @@ _NUMBER_FIELDS = (
 )
 _FLAG_FIELDS = ('efb', 'agm', 'serviceable')
 
-FIELD_CONVERTERS: Final[Converters] = MappingProxyType(
-    {
-        **dict.fromkeys(_TEXT_FIELDS, conversions.text),
-        **dict.fromkeys(_NUMBER_FIELDS, conversions.number),
-        **dict.fromkeys(_FLAG_FIELDS, conversions.flag),
-        'rest_count': conversions.stock,
-        'warranty_months': conversions.integer,
-    }
-)
+FIELD_CONVERTERS: Final[Converters] = MappingProxyType({
+    **dict.fromkeys(_TEXT_FIELDS, conversions.text),
+    **dict.fromkeys(_NUMBER_FIELDS, conversions.number),
+    **dict.fromkeys(_FLAG_FIELDS, conversions.flag),
+    'rest_count': conversions.stock,
+    'warranty_months': conversions.integer,
+})
 FIELD_KEYS: Final = tuple(FIELD_CONVERTERS)
 
 

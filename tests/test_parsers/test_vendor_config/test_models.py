@@ -23,14 +23,12 @@ WHERE = 'mim.json'
 MINIMAL: dict[str, Any] = {
     'code': 'mim',
     'name': 'Мим',
-    'product_groups': [
-        {
-            'id': 'tire_and_disk',
-            'start_row': 2,
-            'file_templates': ['*.xls'],
-            'sections': [{'id': 'mim', 'columns': {'1': 'manufacturer_name'}}],
-        }
-    ],
+    'product_groups': [{
+        'id': 'tire_and_disk',
+        'start_row': 2,
+        'file_templates': ['*.xls'],
+        'sections': [{'id': 'mim', 'columns': {'1': 'manufacturer_name'}}],
+    }],
 }
 
 
@@ -107,14 +105,12 @@ def test_section_slot_merges_with_group_slot() -> None:
     config = _config(
         title={'strategy': 'tire_compose', 'variant': 'four_tochki'},
         pricing={'policy': 'base', 'rules': {'min_recommended_percent_markup': 0.1}},
-        sections=[
-            {
-                'id': 'mim',
-                'columns': {'0': 'title'},
-                'title': {'params_first': True},
-                'pricing': {'rules': {'markup_rules': [{'min': 0, 'max': 10, 'percent': 0.5}]}},
-            }
-        ],
+        sections=[{
+            'id': 'mim',
+            'columns': {'0': 'title'},
+            'title': {'params_first': True},
+            'pricing': {'rules': {'markup_rules': [{'min': 0, 'max': 10, 'percent': 0.5}]}},
+        }],
     )
     section = config.sections[0]
 
@@ -176,20 +172,18 @@ def test_group_slots_parsed() -> None:
 
 def test_section_slots_and_overrides_parsed() -> None:
     config = _config(
-        sections=[
-            {
-                'id': 'mim_2',
-                'name': 'Мим 2',
-                'start_row': 5,
-                'file_templates': ['a.xls'],
-                'columns': {'0': 'code'},
-                'sheet_info': 'диск',
-                'sheet_indexes': [0, 1],
-                'category': {'strategy': 'field_map', 'field': 'type'},
-                'title': {'strategy': 'normalize_title', 'variant': 'v1', 'aliases': True},
-                'pricing': {'policy': 'percent_by_threshold', 'rules': {'threshold': 100, 'low': 5, 'high': 10}},
-            }
-        ]
+        sections=[{
+            'id': 'mim_2',
+            'name': 'Мим 2',
+            'start_row': 5,
+            'file_templates': ['a.xls'],
+            'columns': {'0': 'code'},
+            'sheet_info': 'диск',
+            'sheet_indexes': [0, 1],
+            'category': {'strategy': 'field_map', 'field': 'type'},
+            'title': {'strategy': 'normalize_title', 'variant': 'v1', 'aliases': True},
+            'pricing': {'policy': 'percent_by_threshold', 'rules': {'threshold': 100, 'low': 5, 'high': 10}},
+        }]
     )
     section = config.sections[0]
 
@@ -248,11 +242,9 @@ def test_sections_must_be_non_empty_list() -> None:
 def test_section_requires_columns() -> None:
     with pytest.raises(ConfigValidationError, match='не заданы «columns»'):
         _config(
-            sections=[
-                {
-                    'id': 'mim',
-                }
-            ]
+            sections=[{
+                'id': 'mim',
+            }]
         )
 
 

@@ -182,7 +182,7 @@ def test_load_rejects_extension(tmp_path: Path, prices_root: Path) -> None:
     source = _write_source(tmp_path, 'a.csv', b'csv')
     with patch(_CATALOG_PATCH, return_value=_CATALOG), pytest.raises(InvalidPriceExtensionError) as exc_info:
         _load({'1': str(source)})
-    assert str(exc_info.value) == ("Недопустимое расширение '.csv' у файла a.csv. Допустимые: xls, xlsx, json, zip")
+    assert str(exc_info.value) == "Недопустимое расширение '.csv' у файла a.csv. Допустимые: xls, xlsx, json, zip"
     assert source.exists()
 
 

@@ -61,12 +61,12 @@ def _summary(records: tuple[models.MutantRecord, ...]) -> tuple[tuple[str, int],
     ordered = [(status, counts[status]) for status in models.SUMMARY_STATUS_ORDER if counts[status]]
     leftover = sorted(set(counts) - set(models.SUMMARY_STATUS_ORDER))
     extra = [(status, counts[status]) for status in leftover]
-    return tuple([("total", len(records)), *ordered, *extra])
+    return tuple([('total', len(records)), *ordered, *extra])
 
 
 def _mutation_score(records: tuple[models.MutantRecord, ...]) -> float:
-    killed = sum(record.status == "killed" for record in records)
-    survived = sum(record.status == "survived" for record in records)
+    killed = sum(record.status == 'killed' for record in records)
+    survived = sum(record.status == 'survived' for record in records)
     denominator = killed + survived
     if not denominator:
         return 0.0
@@ -82,7 +82,7 @@ def _count_rows(keys: tuple[str, ...]) -> tuple[models.CountRow, ...]:
 def _change_rows(records: tuple[models.MutantRecord, ...]) -> tuple[models.ChangeRow, ...]:
     grouped: dict[tuple[str, str], list[str]] = defaultdict(list)
     for record in records:
-        grouped[(record.kind, record.change)].append(record.function)
+        grouped[record.kind, record.change].append(record.function)
     rows = [
         models.ChangeRow(
             kind=kind,

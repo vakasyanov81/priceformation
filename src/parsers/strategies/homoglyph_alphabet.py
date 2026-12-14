@@ -10,9 +10,9 @@ LATIN: Final = 'lat'
 CYRILLIC: Final = 'cyr'
 # Строчные в, н, т, к, м на латиницу не похожи: в смешанной части их двойниками не считаем.
 _NOT_SIMILAR_LOWER: Final = 'внткм'
-_PAIRS: Final = [
-    pair for pair in zip(CYRILLIC_HOMOGLYPHS, LATIN_HOMOGLYPHS, strict=True) if pair[0] not in _NOT_SIMILAR_LOWER
-] + [('у', 'y')]
+_ALPHABET_PAIRS: Final = tuple(zip(CYRILLIC_HOMOGLYPHS, LATIN_HOMOGLYPHS, strict=True))
+_STANDARD_PAIRS: Final = [(cyr, lat) for cyr, lat in _ALPHABET_PAIRS if cyr not in _NOT_SIMILAR_LOWER]
+_PAIRS: Final = [*_STANDARD_PAIRS, ('у', 'y')]
 _TO_LATIN: Final = str.maketrans(dict(_PAIRS))
 _TO_CYRILLIC: Final = str.maketrans({lat: cyr for cyr, lat in _PAIRS})
 DOUBLE_CYRILLIC: Final = frozenset(cyr for cyr, _ in _PAIRS)
