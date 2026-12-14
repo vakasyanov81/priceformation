@@ -6,7 +6,7 @@ authors = [{ name = "Vladimir Kasyanov", email = "va.kasyanov81@yandex.ru" }]
 requires-python = "==3.14.*,<4"
 readme = "README.md"
 dependencies = [
-    "termcolor==3.3.0",
+    "termcolor==3.4.0",
     "colorama==0.4.6",
     "python_calamine==0.10.0",
     "xlsxwriter==3.3.5",
