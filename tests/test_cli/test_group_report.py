@@ -31,7 +31,7 @@ class _OtherPackage:
     positions: tuple[_OtherPosition, ...]
     product_group = ProductGroup.BATTERIES
 
-    def merge(self, _other: ProductGroupResult[ProductPosition]) -> ProductGroupResult[ProductPosition]:
+    def merge(self, other: ProductGroupResult[ProductPosition]) -> ProductGroupResult[ProductPosition]:
         raise NotImplementedError
 
 
