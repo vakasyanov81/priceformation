@@ -24,7 +24,7 @@ dev = [
     "mutmut==3.10.0",
     "pytest-cov==7.1.0",
     "black==26.12.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "pytest-testmon==2.4.2",
     "pytest-randomly==5.1.0",
     "pytest-xdist==3.9.0",
