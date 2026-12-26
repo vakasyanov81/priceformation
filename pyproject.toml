@@ -8,7 +8,7 @@ readme = "README.md"
 dependencies = [
     "termcolor==3.4.0",
     "colorama==0.4.6",
-    "python_calamine==0.10.0",
+    "python_calamine==0.11.0",
     "xlsxwriter==3.3.6",
 ]
 
