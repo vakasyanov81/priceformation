@@ -42,6 +42,10 @@ class BatterySection:
     processing: BatterySettings = field(default_factory=BatterySettings)
     catalog_name: str = ''
 
+    def __post_init__(self) -> None:
+        """Зафиксировать соответствие колонок полям независимо от исходного словаря."""
+        object.__setattr__(self, 'columns', frozendict(self.columns))
+
     @property
     def product_group(self) -> Literal[ProductGroup.BATTERIES]:
         """Маршрут не может быть использован как шинная секция."""
