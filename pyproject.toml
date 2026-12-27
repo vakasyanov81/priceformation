@@ -8,8 +8,8 @@ readme = "README.md"
 dependencies = [
     "termcolor==3.4.0",
     "colorama==0.4.6",
-    "python_calamine==0.10.0",
-    "xlsxwriter==3.3.5",
+    "python_calamine==0.11.0",
+    "xlsxwriter==3.3.6",
 ]
 
 # CLI-точка: `uv run priceformation ...` и короткий алиас `uv run pf ...`.
@@ -23,17 +23,17 @@ dev = [
     "pytest==9.2.0",
     "mutmut==3.10.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.6",
-    "pytest-testmon==2.4.1",
+    "ruff==0.17.8",
+    "pytest-testmon==2.4.2",
     "pytest-randomly==5.1.0",
-    "pytest-xdist==3.8.0",
-    "wemake-python-styleguide==1.9.0",
-    "mypy==2.4.1",
+    "pytest-xdist==3.9.0",
+    "wemake-python-styleguide==1.9.1",
+    "mypy==2.5.0",
     "vulture==2.16",
     "bandit==1.9.4",
     "pip-audit==2.10.1",
     "import-linter>=2.15",
-    "filelock==4.3.3",
+    "filelock==4.6.2",
 ]
 
 [build-system]
