@@ -54,10 +54,10 @@ run *ARGS:
 
 # --- Проверки ---
 
-# Автоформат: ruff format + ruff --fix
+# Автоформат: ruff check --fix + ruff format
 format:
-    uv run ruff format .
     uv run ruff check --fix .
+    uv run ruff format .
 
 # Стиль: ruff format --check, ruff, flake8
 lint:
