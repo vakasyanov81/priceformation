@@ -122,6 +122,7 @@ def test_battery_columns_use_own_registry(reader: str, columns: object) -> None:
     section = _section(_config({'columns': columns}, reader=reader))
     expected_key = 0 if reader == 'xls' else 'capacity_ah'
     assert section.columns == {expected_key: 'capacity_ah'}
+    assert isinstance(section.columns, frozendict)
     assert section.sheet_info == ''
     assert section.processing.min_rest == 1
 

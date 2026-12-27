@@ -2,7 +2,6 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import Literal
 
 from domain.product_groups import ProductGroup
@@ -39,9 +38,13 @@ class BatterySection:
     row_selector: RowSelector | None = None
     section_selector: SectionSelector | None = None
     config_path: str = field(default='', compare=False, repr=False)
-    columns: Mapping[int | str, str] = field(default_factory=lambda: MappingProxyType({}))
+    columns: Mapping[int | str, str] = field(default_factory=frozendict)
     processing: BatterySettings = field(default_factory=BatterySettings)
     catalog_name: str = ''
+
+    def __post_init__(self) -> None:
+        """Зафиксировать соответствие колонок полям независимо от исходного словаря."""
+        object.__setattr__(self, 'columns', frozendict(self.columns))
 
     @property
     def product_group(self) -> Literal[ProductGroup.BATTERIES]:
