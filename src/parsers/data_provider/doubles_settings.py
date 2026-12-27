@@ -51,6 +51,5 @@ def _ensure_known_template(name: str, index: int, known_templates: tuple[str, ..
         return
     available = ', '.join(known_templates)
     raise ConfigValidationError(
-        f'{DOUBLES_CONFIG_FILE} → exclude_in_templates[{index}]: шаблон {name!r} не существует. '
-        f'Доступны: {available}',
+        f'{DOUBLES_CONFIG_FILE} → exclude_in_templates[{index}]: шаблон {name!r} не существует. Доступны: {available}',
     )

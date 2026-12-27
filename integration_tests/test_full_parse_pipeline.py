@@ -70,9 +70,9 @@ class TestFullParsePipeline:
 
         parser = make_config_driven_parser(section, vendor_cfg, parse_config)
         assert isinstance(parser.price_files.file_reader, FileReader)
-        assert (
-            parser.price_files.file_reader.data_reader is JsonPriceReader
-        ), 'Для json-вендора ожидается JsonPriceReader'
+        assert parser.price_files.file_reader.data_reader is JsonPriceReader, (
+            'Для json-вендора ожидается JsonPriceReader'
+        )
 
     def test_every_group_has_one_title(self, _fixture_config_provider: None) -> None:
         """В каждой группе по параметрам после разбора ровно одно название."""

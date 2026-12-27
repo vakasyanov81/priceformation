@@ -140,6 +140,7 @@ class VendorConfigEntry:
 ```python
 # parsers/data_provider/markup_rules.py
 
+
 class MarkupRulesProviderBase:
     def get_markup_data(self) -> MarkupRulesConfig:
         """Абстрактный метод. Наценки поставщика."""

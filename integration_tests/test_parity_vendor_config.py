@@ -69,9 +69,9 @@ class TestFourTochkiConfigDriven:
         assert warnings, 'Нет предупреждений об отключённых поставщиках'
         assert any('Пионер' in message for message in warnings)
         assert any('STK' in message for message in warnings)
-        assert all(
-            'Форточки' not in message for message in warnings
-        ), 'four_tochki включён, предупреждения быть не должно'
+        assert all('Форточки' not in message for message in warnings), (
+            'four_tochki включён, предупреждения быть не должно'
+        )
 
 
 class TestSupplierCatalog:

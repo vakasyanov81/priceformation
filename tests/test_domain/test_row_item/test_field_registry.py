@@ -98,9 +98,8 @@ def test_registry_describes_every_vo_field() -> None:
         if entry.name in {'extra', '_errors', '_set_keys', 'source_spike'}:
             continue
         vo_fields = {vo_field.name for vo_field in dataclasses.fields(vo_classes[entry.name])}
-        assert described & {(entry.name, name) for name in vo_fields} == {
-            (entry.name, name) for name in vo_fields
-        }, entry.name
+        expected = {(entry.name, name) for name in vo_fields}
+        assert expected <= described, entry.name
 
 
 def test_spec_of_known_and_unknown_key() -> None:

@@ -136,7 +136,7 @@ declared_canonical == own        → расхождения нет
 
 ```python
 def apply_category(self, row_item: RowItem) -> None:
-    declared = self.category_for(row_item)          # заявленный (может быть None)
+    declared = self.category_for(row_item)  # заявленный (может быть None)
     if self._strategy_hooks and self._strategy_hooks.product_type is not None:
         own = self._strategy_hooks.product_type.classify(row_item)
         row_item.set_field('type_production', own)
@@ -183,9 +183,16 @@ if col.suffix and col.suffix_when and row_item.get(col.suffix_when):
 `for_inner.py:16`:
 
 ```python
-{'Тип товара': {'style': {'width': 256 * 10},
-                'field': RowItem.type_production.name,
-                'suffix': '*', 'suffix_when': 'type_corrected'}},
+(
+    {
+        'Тип товара': {
+            'style': {'width': 256 * 10},
+            'field': RowItem.type_production.name,
+            'suffix': '*',
+            'suffix_when': 'type_corrected',
+        }
+    },
+)
 ```
 
 Следствие: jsonl собирается по `template.columns()` тем же `get_value`

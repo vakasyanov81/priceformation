@@ -13,7 +13,7 @@
 Порядок и команды — из CI `.github/workflows/python-app.yml`; тот же набор в `.pre-commit-config.yaml`. Запускать из корня по всему репозиторию:
 
 1. `uv run pytest` — порог покрытия 95% (`--cov-fail-under=95`), при недостижении тесты «падают».
-2. `uv run black --check --diff .`
+2. `uv run ruff format --check --diff .`
 3. `uv run ruff check .`
 4. `uv run flake8 .`
 5. `uv run mypy .`
@@ -52,8 +52,8 @@
 - `just unit` — юнит-тесты `tests/` без покрытия; `just integration` — `integration_tests/` без покрытия.
 - `just pick tests/.../test_writer.py -k exclude` — точечный запуск без покрытия (без аргументов — оба каталога из `testpaths`).
 - `just test` — полный прогон с покрытием, как в CI.
-- `just lint` (black, ruff, flake8), `just types` (mypy, lint-imports), `just audit` (vulture, bandit, pip-audit), `just check` — все проверки без тестов, `just ci` — проверки + `pytest`.
-- `just format` — автоформат (`black`, `ruff check --fix`).
+- `just lint` (ruff format, ruff, flake8), `just types` (mypy, lint-imports), `just audit` (vulture, bandit, pip-audit), `just check` — все проверки без тестов, `just ci` — проверки + `pytest`.
+- `just format` — автоформат (`ruff format`, `ruff check --fix`).
 - `just run` — само приложение (`uv run priceformation`); аргументы пробрасываются как в CLI: `just run parse --json`. Без `--no-dev`, чтобы рецепт не выгонял тестовые зависимости из venv.
 
 ### Запуск приложения
@@ -83,7 +83,7 @@ Single-context: корневой `CONTEXT.md` и `docs/adr/`. Перед исс�
 - Интеграционные тесты (`integration_tests/`) и модульные не читают боевой `parse_config/`: эталонные конфиги — `tests/parse_config_example/` и `integration_tests/parse_config_example/` (копия `vendors/*.json` + глобальные файлы), прайсы — `integration_tests/file_prices_for_test/`. Конфиги поставщиков — `parse_config/vendors/*.json`, общее для всех — `parse_config/vendors/_common.json` (`defaults` + `title_reference_order`); наследование «общие → поставщик → секция» слиянием объектов (`vendor_config/merge.py`).
 
 ## Данные (не код)
-- `parse_config/` — пользовательские настройки: `vendors/*.json`, `mail.json` (IMAP и профили получения прайсов из почты), `black_list`, `manufacturer_aliases.json`, `title_aliases.json`, `correct-nomenclature.xlsx`.
+- `parse_config/` — пользовательские настройки: `vendors/*.json`, `mail.json` (IMAP и профили получения прайсов из почты), `ruff format_list`, `manufacturer_aliases.json`, `title_aliases.json`, `correct-nomenclature.xlsx`.
 - `parse_config/vendor_activation.json` — статус активации поставщиков (`{"<папка>": 0|1}`), в `.gitignore`; нет файла — все поставщики включены. Поля `enabled` в `vendors/*.json` больше нет.
 - `file_prices/<sup_code>/` — входные прайсы поставщиков; результат — `file_prices/result/`. `--json`-режим CLI пишет `.jsonl` рядом с `result_meta.json`.
 - `.env` — `ZAPASKA_API_LOGIN` / `ZAPASKA_API_PASSWORD` для выгрузки данных запаски; `MAIL_LOGIN` / `MAIL_PASSWORD` для получения прайсов из почты, `MAIL_SENDER_*` — адреса отправителей, на которые ссылается `parse_config/mail.json` как `${MAIL_SENDER_STK}` (подстановка — `infrastructure/config/env_placeholders.py`) (общий загрузчик — `infrastructure/config/dotenv.py`).
@@ -100,7 +100,7 @@ Single-context: корневой `CONTEXT.md` и `docs/adr/`. Перед исс�
 - `BaseParser` (`src/parsers/base_parser/base_parser.py`) — оркестратор без наследования: `parse` / `process` / `after_process` ведут коллабораторы, собранные в конструкторе — `ParserSettings` (`settings`), `PriceFiles` (`price_files`), `RowFilters` (`row_filters`), `RowEnricher` (`enricher`; внутри `titles` / `categories` / `manufacturers`), `RowPipeline` (`pipeline`), `RowProcessor` (наценка). Логика строки живёт в коллабораторе, а не на парсере: подменять — присваиванием атрибута (`parser.pipeline.row_filters = ...`), без подклассов `BaseParser`.
 - Политики наценки — `src/parsers/base_parser/markup_policy.py`. Цепочка: `CommonPrice.parse_all_vendors()` → `CommonPriceGrouper` → шаблоны writer (`for_inner` / `for_drom` / `for_full`).
 - Пользовательские JSON-конфиги разбираются в frozen-dataclass модели: конфиг поставщика — `src/parsers/vendor_config/models.py` (`VendorConfig` / `VendorSection`) со слотами из `slot_configs.py` (`CategoryConfig` / `TitleConfig` / `PricingConfig` / `BehaviorConfig`), правила наценки — `src/parsers/data_provider/models.py` (`MarkupRulesConfig`, `MarkUpRule`, `AbsoluteMarkUpRules`, `VendorConfigEntry`); примитивы чтения полей — `fields.py` / `json_fields.py`. Провайдеры возвращают модели, а не `dict`; ошибка в конфиге — `ConfigValidationError` (`src/domain/exceptions.py`) с именем файла и путём до ключа.
-- Стиль: чёрные, line-length 120, кавычки одинарные (`skip-string-normalization`). Комментарии и docstring — на русском. `tasks/PLAN.md` — план рефакторинга (registry, DI, services, типизированные конфиги).
+- Стиль: ruff format, line-length 120, кавычки одинарные (`quote-style = "single"`). Комментарии и docstring — на русском. `tasks/PLAN.md` — план рефакторинга (registry, DI, services, типизированные конфиги).
 
 ## Как искать причину, а не править следствие (обязательно)
 

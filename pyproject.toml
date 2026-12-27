@@ -23,7 +23,6 @@ dev = [
     "pytest==9.2.0",
     "mutmut==3.10.0",
     "pytest-cov==7.1.0",
-    "black==26.12.0",
     "ruff==0.17.8",
     "pytest-testmon==2.4.2",
     "pytest-randomly==5.1.0",
@@ -44,18 +43,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build]
 only-include = ["src"]
 sources = ["src"]
-
-[tool.black]
-line-length = 120
-preview = true
-skip-string-normalization = true # we use '
-target-version = [ 'py311' ]
-# Exclude intentionally bad files:
-extend-exclude = '''
-(
-  tests/.*/__snapshots__/.* | tests/fixtures/.* | mutants/.*
-)
-'''
 
 [tool.ruff]
 line-length = 120
@@ -113,6 +100,7 @@ max-positional-args = 6
 inline-quotes = "single"
 
 [tool.ruff.format]
+exclude = ["**/__snapshots__/**", "tests/fixtures/**"]
 quote-style = "single"
 
 [tool.pytest.ini_options]

@@ -113,8 +113,7 @@ def test_error_is_core_exception() -> None:
 
 
 _MISSING = (
-    'Не заданы учётные данные почты. Укажите MAIL_LOGIN и MAIL_PASSWORD в .env '
-    'или введите их в интерактивном режиме.'
+    'Не заданы учётные данные почты. Укажите MAIL_LOGIN и MAIL_PASSWORD в .env или введите их в интерактивном режиме.'
 )
 
 
