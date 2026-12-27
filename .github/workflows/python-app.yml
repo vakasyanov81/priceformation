@@ -32,8 +32,8 @@ jobs:
         run: uv sync --locked --all-extras --dev
       - name: Test coverage
         run: uv run pytest
-      - name: Check code by black
-        run: uv run black --check --diff .
+      - name: Check code by ruff format
+        run: uv run ruff format --check --diff .
       - name: Lint with ruff
         run: uv run ruff check .
       - name: Lint with flake8

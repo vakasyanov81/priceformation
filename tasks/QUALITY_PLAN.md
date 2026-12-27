@@ -157,8 +157,8 @@ production-use in this project)». В `src/` **ноль** assert'ов, так ч
 `src/parsers/registry.py:87-89` пишет три атрибута класса:
 
 ```python
-cls._vendor_code = code                    # type: ignore[attr-defined]
-cls._markup_policy_type = markup_policy   # type: ignore[attr-defined]
+cls._vendor_code = code  # type: ignore[attr-defined]
+cls._markup_policy_type = markup_policy  # type: ignore[attr-defined]
 cls._enabled_by_default = enabled_by_default  # type: ignore[attr-defined]
 ```
 
@@ -408,7 +408,7 @@ columns shared: False   # columns переприсваивается новым 
 mim_sheet_2_params = dataclasses.replace(mim_params)
 mim_sheet_2_params.sheet_info = 'Вкладка #2'
 mim_sheet_2_params.sheet_indexes = [1]
-mim_sheet_2_params.columns = { ... }   # 17 строк
+mim_sheet_2_params.columns = {...}  # 17 строк
 ```
 
 Три вкладки отличаются по сути тремя значениями, но diff между файлами
@@ -482,6 +482,7 @@ mim_sheet_2_params = dataclasses.replace(
 class RowItem:
     identity: ProductIdentity = field(default_factory=ProductIdentity)
     ...
+
     def __init__(self, raw_row=None):
         self.identity = ProductIdentity()
         ...

@@ -54,14 +54,14 @@ run *ARGS:
 
 # --- Проверки ---
 
-# Автоформат: black + ruff --fix
+# Автоформат: ruff format + ruff --fix
 format:
-    uv run black .
+    uv run ruff format .
     uv run ruff check --fix .
 
-# Стиль: black --check, ruff, flake8
+# Стиль: ruff format --check, ruff, flake8
 lint:
-    uv run black --check --diff .
+    uv run ruff format --check --diff .
     uv run ruff check .
     uv run flake8 .
 
@@ -102,7 +102,7 @@ ci-compact:
     }
 
     check uv run pytest
-    check uv run black --check --diff .
+    check uv run ruff format --check --diff .
     check uv run ruff check .
     check uv run flake8 .
     check uv run mypy .

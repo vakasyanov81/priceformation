@@ -18,7 +18,7 @@ def decode_header_value(raw: str | None) -> str:
         return ''
     try:
         return str(make_header(decode_header(raw)))
-    except (ValueError, LookupError):
+    except ValueError, LookupError:
         return raw
 
 

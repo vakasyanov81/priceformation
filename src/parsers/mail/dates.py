@@ -17,7 +17,7 @@ def message_datetime(message: Message) -> datetime | None:
         return None
     try:
         return parsedate_to_datetime(raw)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 

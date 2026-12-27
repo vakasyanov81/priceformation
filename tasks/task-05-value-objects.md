@@ -88,8 +88,9 @@
 @dataclass(frozen=True, slots=True)
 class FieldSpec:
     """Описание одного плоского поля: путь в VO, приведение типа, дефолт."""
-    key: str            # плоский ключ, как в to_dict() и сыром словаре
-    path: str           # путь в VO: 'tire.width'
+
+    key: str  # плоский ключ, как в to_dict() и сыром словаре
+    path: str  # путь в VO: 'tire.width'
     coercer: Callable[[Any], Any]
     default: Any = None
 ```
