@@ -2,6 +2,7 @@
 
 import datetime
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -54,5 +55,5 @@ def test_log_paths_for_folder_dated_files() -> None:
     paths = LogPaths.for_folder(_FOLDER)
     today = datetime.date.today()
     assert paths.folder == _FOLDER
-    assert paths.log_file == f'{_FOLDER}/log_{today}.log'
-    assert paths.err_file == f'{_FOLDER}/error_{today}.log'
+    assert paths.log_file == str(Path(_FOLDER) / f'log_{today}.log')
+    assert paths.err_file == str(Path(_FOLDER) / f'error_{today}.log')

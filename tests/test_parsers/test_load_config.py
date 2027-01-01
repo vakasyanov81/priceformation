@@ -1,5 +1,6 @@
 """Загрузка файлов настроек в parse_config."""
 
+import re
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -333,7 +334,7 @@ def test_load_folder_empty_message_has_folder(tmp_path: Path, config_root: Path)
     folder = tmp_path / 'incoming'
     folder.mkdir()
 
-    with pytest.raises(ConfigFileNotFoundError, match=str(folder)):
+    with pytest.raises(ConfigFileNotFoundError, match=re.escape(str(folder))):
         load_config(str(folder), get_config_provider())
 
 
