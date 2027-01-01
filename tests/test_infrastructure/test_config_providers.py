@@ -12,12 +12,13 @@ _SUPPLIER_FOLDER = 'poshk'
 
 def test_file_provider_paths_from_root() -> None:
     """FileConfigProvider собирает пути от переданного корня."""
+    root = Path(_ROOT)
     provider = FileConfigProvider(_ROOT)
     assert provider.project_root == _ROOT
-    assert provider.config_file(_CONFIG_FILE) == f'{_ROOT}/parse_config/{_CONFIG_FILE}'
-    assert provider.price_folder(_SUPPLIER_FOLDER) == f'{_ROOT}/file_prices/{_SUPPLIER_FOLDER}'
-    assert provider.result_folder() == f'{_ROOT}/file_prices/result'
-    assert provider.log_folder() == f'{_ROOT}/logs'
+    assert provider.config_file(_CONFIG_FILE) == str(root / 'parse_config' / _CONFIG_FILE)
+    assert provider.price_folder(_SUPPLIER_FOLDER) == str(root / 'file_prices' / _SUPPLIER_FOLDER)
+    assert provider.result_folder() == str(root / 'file_prices' / 'result')
+    assert provider.log_folder() == str(root / 'logs')
 
 
 def test_file_provider_detects_project_root() -> None:

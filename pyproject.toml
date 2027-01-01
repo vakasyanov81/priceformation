@@ -36,6 +36,10 @@ dev = [
     "filelock==4.7.0",
 ]
 
+# PyYAML 6.0.3 на Python 3.15 собирается из исходников. Bandit работает без расширения LibYAML.
+[tool.uv.extra-build-variables]
+pyyaml = { PYYAML_FORCE_LIBYAML = "0" }
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

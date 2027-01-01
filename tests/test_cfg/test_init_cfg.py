@@ -20,8 +20,8 @@ def test_init_cfg_configures_log_paths() -> None:
     today = datetime.date.today()
     paths = get_log_paths()
     assert paths.folder == log_folder
-    assert paths.log_file == f'{log_folder}/log_{today}.log'
-    assert paths.err_file == f'{log_folder}/error_{today}.log'
+    assert paths.log_file == str(Path(log_folder) / f'log_{today}.log')
+    assert paths.err_file == str(Path(log_folder) / f'error_{today}.log')
     assert get_config_provider() is provider
 
 

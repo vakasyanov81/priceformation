@@ -3,6 +3,8 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from infrastructure.config.fake_config_provider import FakeConfigProvider
 from infrastructure.config.result_folder import clear_result_folder
 
@@ -47,7 +49,12 @@ def test_clear_result_folder_unlinks_symlink(tmp_path: Path, fake_config_provide
     result_dir = Path(fake_config_provider.result_folder())
     outside = tmp_path / 'keep.txt'
     outside.write_text('keep', encoding='utf-8')
-    (result_dir / 'link.txt').symlink_to(outside)
+    try:
+        (result_dir / 'link.txt').symlink_to(outside)
+    except OSError as exc:
+        if getattr(exc, 'winerror', None) != 1314:
+            raise
+        pytest.skip('Для создания симлинка нужны права Windows или режим разработчика')
 
     clear_result_folder()
 

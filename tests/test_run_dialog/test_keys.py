@@ -51,6 +51,8 @@ def stdin_pipe(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[bytes], No
     Пишущий конец остаётся открытым: иначе закрытый pipe читается как EOF и
     ``select`` считает, что данные есть.
     """
+    if os.name == 'nt':
+        pytest.skip('На Windows select поддерживает только сокеты, а не Unix pipe')
     opened: list[int] = []
 
     def _write(payload: bytes) -> None:
@@ -196,6 +198,7 @@ def test_read_key_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_raw_terminal_restores_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Unix: cbreak включается, настройки восстанавливаются в finally."""
     events: list[Any] = []
+    monkeypatch.setattr(os, 'name', 'posix')
     fake_termios = types.SimpleNamespace(
         TCSADRAIN=1,
         tcgetattr=lambda _fd: 'saved',

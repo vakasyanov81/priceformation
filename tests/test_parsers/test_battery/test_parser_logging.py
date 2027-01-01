@@ -163,4 +163,4 @@ def test_battery_parser_reads_real_json_price(tmp_path: Path, routed: bool, capl
     assert position.identity.title == 'XTREME Arctic 60'
     assert position.identity.model == 'XTREME Arctic'
     assert str(position.offer.sale_price) == '5500.25'
-    assert str(price_path) in caplog.text
+    assert repr(str(price_path)) in caplog.text
